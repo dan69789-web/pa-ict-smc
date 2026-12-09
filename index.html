@@ -3357,25 +3357,81 @@ function getAiProvider(){
   const el=document.getElementById('aiProvider');
   return el? el.value : 'pollinations';
 }
+function aiRateLimitError(secs){
+  const e=new Error('RATE_LIMIT:'+secs);
+  e.code='RATE_LIMIT'; e.retryAfter=secs;
+  return e;
+}
+function friendlyAiErr(e){
+  if(!e) return '';
+  if(e.code==='RATE_LIMIT'||String(e.message||'').indexOf('RATE_LIMIT:')===0){
+    const sec=e.retryAfter||parseInt(String(e.message).split(':')[1],10)||45;
+    return 'AI thứ hai đang chạm giới hạn miễn phí (1 câu/45 giây) — câu trên do bộ máy nội bộ trả lời tức thì. Đợi ~'+sec+' giây rồi thử lại để dùng AI thứ hai.';
+  }
+  return 'AI thứ hai/API tạm lỗi — câu trên do bộ máy nội bộ trả lời.';
+}
 async function callPollinations(userPrompt,s){
-  const ctrl=new AbortController();
-  const to=setTimeout(()=>ctrl.abort(),60000);
+  const cacheKey=state.sym+'|'+state.tf+'|'+String(userPrompt).slice(0,80);
+  const now0=Date.now();
+  // Trùng câu hỏi trong vòng 40 giây: dùng lại câu trả lời vừa rồi, khỏi đốt lượt miễn phí
+  if(state._ai2Cache && state._ai2Cache.key===cacheKey && now0-state._ai2Cache.ts<40000){
+    return state._ai2Cache.text;
+  }
+  // Đang trong thời gian nghỉ của gói miễn phí: còn ≤20s thì tự đợi rồi gọi tiếp; lâu hơn thì báo RATE_LIMIT sạch
+  if(state._ai2CooldownUntil && now0<state._ai2CooldownUntil){
+    const remMs=state._ai2CooldownUntil-now0;
+    if(remMs<=20000) await aiWait(remMs+1000);
+    else throw aiRateLimitError(Math.ceil(remMs/1000));
+  }
+  async function doFetch(){
+    const ctrl=new AbortController();
+    const to=setTimeout(()=>ctrl.abort(),60000);
+    try{
+      const res=await fetch('https://text.pollinations.ai/openai',{
+        method:'POST', signal:ctrl.signal,
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:'openai',temperature:0.4,messages:[
+          {role:'system',content:'Bạn là AI Analyst chuyên Price Action, ICT và SMC cho thị trường crypto trên OKX. Hãy trả lời bằng tiếng Việt, có cấu trúc rõ ràng, dựa trên snapshot dữ liệu được cung cấp (không bịa thêm số liệu ngoài snapshot). Luôn nêu kịch bản chính, kịch bản ngược, điều kiện kích hoạt, entry/SL/TP nếu có, điểm vô hiệu hóa và rủi ro. Đây là phân tích giáo dục, không phải khuyến nghị tài chính, không hứa lợi nhuận.\n\n'+aiContextText(s)+'\n\n'+PRO_BRAIN_TEXT},
+          ...aiHistory.slice(-8),
+          {role:'user',content:userPrompt}
+        ]})
+      });
+      const bodyTxt=await res.text().catch(()=> '');
+      let j=null; try{ j=JSON.parse(bodyTxt); }catch(e){}
+      if(!res.ok){
+        const er=new Error('HTTP '+res.status);
+        er.status=res.status; er.body=bodyTxt||'';
+        throw er;
+      }
+      const txt=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+      if(!txt) throw new Error('EMPTY');
+      return String(txt).trim();
+    }finally{ clearTimeout(to); }
+  }
   try{
-    const res=await fetch('https://text.pollinations.ai/openai',{
-      method:'POST', signal:ctrl.signal,
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'openai',temperature:0.4,messages:[
-        {role:'system',content:'Bạn là AI Analyst chuyên Price Action, ICT và SMC cho thị trường crypto trên OKX. Hãy trả lời bằng tiếng Việt, có cấu trúc rõ ràng, dựa trên snapshot dữ liệu được cung cấp (không bịa thêm số liệu ngoài snapshot). Luôn nêu kịch bản chính, kịch bản ngược, điều kiện kích hoạt, entry/SL/TP nếu có, điểm vô hiệu hóa và rủi ro. Đây là phân tích giáo dục, không phải khuyến nghị tài chính, không hứa lợi nhuận.\n\n'+aiContextText(s)+'\n\n'+PRO_BRAIN_TEXT},
-        ...aiHistory.slice(-8),
-        {role:'user',content:userPrompt}
-      ]})
-    });
-    const j=await res.json().catch(()=>null);
-    if(!res.ok) throw new Error('Pollinations HTTP '+res.status+((j&&j.error)?': '+JSON.stringify(j.error).slice(0,160):''));
-    const txt=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-    if(!txt) throw new Error('Pollinations không trả nội dung');
-    return String(txt).trim();
-  }finally{ clearTimeout(to); }
+    const out=await doFetch();
+    state._ai2CooldownUntil=Date.now()+45000;
+    state._ai2Cache={key:cacheKey,ts:Date.now(),text:out};
+    return out;
+  }catch(e){
+    const bodyStr=String((e&&e.body)||(e&&e.message)||'');
+    const isLimit=!!(e&&(e.status===402||bodyStr.includes('FREE_LIMIT')));
+    if(isLimit){
+      const m=bodyStr.match(/Retry after (\d+)s/i);
+      const retry=m?parseInt(m[1],10):45;
+      if(retry>0&&retry<=20){
+        // Chờ đúng số giây hệ thống báo rồi thử lại một lần — để người dùng vẫn nhận được AI thứ hai
+        await aiWait((retry+1)*1000);
+        const out=await doFetch();
+        state._ai2CooldownUntil=Date.now()+45000;
+        state._ai2Cache={key:cacheKey,ts:Date.now(),text:out};
+        return out;
+      }
+      state._ai2CooldownUntil=Date.now()+Math.max(retry,45)*1000;
+      throw aiRateLimitError(Math.max(retry,45));
+    }
+    throw e;
+  }
 }
 async function aiGenerate(userPrompt,s){
   const prov=getAiProvider();
@@ -3467,10 +3523,10 @@ async function runAiAnalysis(){
   addAiMsg('user','Phân tích thị trường ngay và đề xuất kịch bản');
   aiHistory.push({role:'user',content:'Phân tích thị trường ngay và đề xuất kịch bản'});
   setAiBusy(true);
-  let text=null, aiErr='';
+  let text=null, aiErr=null;
   try{ text=await aiGenerate('Hãy phân tích thị trường tại thời điểm này theo Price Action/ICT/SMC và dữ liệu phái sinh trong snapshot. Đề xuất kịch bản chính, kịch bản ngược, điều kiện kích hoạt, entry/SL/TP nếu đạt chuẩn, điểm vô hiệu hóa và rủi ro chính. Văn phong gọn, có cấu trúc.',s); }
-  catch(e){ aiErr=e.message; }
-  if(!text) text=buildProReport(s)+(aiErr?'\n\nLưu ý (AI thứ hai/API lỗi: '+aiErr+' — mình đã dùng bộ máy nội bộ thay thế.)':'');
+  catch(e){ aiErr=e; }
+  if(!text) text=buildProReport(s)+(aiErr?'\n\n'+friendlyAiErr(aiErr):'');
   await streamAiBot(text);
   aiHistory.push({role:'assistant',content:text});
   setAiBusy(false);
@@ -3490,10 +3546,10 @@ async function sendAiQuestion(qText){
   let text;
   if(!s) text='Mình chưa tải xong dữ liệu OKX — đợi vài giây rồi hỏi lại nhé.';
   else{
-    let aiErr='';
+    let aiErr=null;
     try{ text=await aiGenerate(q,s); }
-    catch(e){ aiErr=e.message; }
-    if(!text) text=buildLocalAnswer(q,s)+(aiErr?'\n\nLưu ý (AI thứ hai/API lỗi: '+aiErr+' — đã trả lời bằng bộ máy nội bộ.)':'');
+    catch(e){ aiErr=e; }
+    if(!text) text=buildLocalAnswer(q,s)+(aiErr?'\n\n'+friendlyAiErr(aiErr):'');
   }
   await streamAiBot(text);
   aiHistory.push({role:'assistant',content:text});
