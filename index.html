@@ -644,39 +644,6 @@
   </div>
 </section>
 
-<!-- ============ STRATEGY TESTER / BACKTEST ============ -->
-<section class="bottom" style="padding-top:0">
-  <div class="card">
-    <div class="card-h"><h2><i>◆</i>Strategy Tester — Backtest ICT/SMC</h2><span class="badge b-blue" id="btBadge">OKX · <span id="btSym">BTC-USDT</span></span></div>
-    <div class="pad">
-      <p style="color:var(--mut);font-size:12px;line-height:1.6">Luật vào lệnh = đúng bộ máy phân tích trên biểu đồ (BOS/CHoCH + Premium/Discount + Sweep + OB/FVG + mẫu nến). Vào lệnh ở <b style="color:var(--txt)">mở nến kế tiếp</b> khi bias đổi chiều &amp; đạt ngưỡng, SL/TP lấy từ kế hoạch của hệ thống, kiểm tra theo từng nến (SL khớp trước nếu cùng nến chạm cả hai). Mặc định <b style="color:var(--txt)">chốt từng phần</b>: 40% ở TP1 (1.5R) → dời hòa vốn, 30% ở TP2 (3R) → khóa +1R, 30% runner tới TP3 (5R) — cách này nuôi RR kỳ vọng cao hơn thoát hết ở 1.5R. Cổng lọc Pro ≥4/6 là tùy chọn siết thêm để tự kiểm chứng trên dữ liệu dài hơn.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-        <select class="scen" id="btQuality" title="Cổng lọc chất lượng vào lệnh">
-          <option value="pro">🎯 Lọc Pro: ≥4/6 điều kiện hội tụ</option>
-          <option value="all" selected>Tất cả tín hiệu đạt ngưỡng bias</option>
-        </select>
-        <select class="scen" id="btExit" title="Cách thoát lệnh">
-          <option value="partial" selected>Thoát: chốt từng phần → nuôi TP2/TP3</option>
-          <option value="full">Thoát: tất cả ở TP1 (1.5R)</option>
-        </select>
-      </div>
-      <button class="btn" id="btBtn" style="margin:10px 0 4px">Chạy backtest trên 200 nến hiện tại</button>
-      <div id="btStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px"></div>
-      <canvas id="btCurve" width="520" height="110" style="width:100%;height:80px;margin-top:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px"></canvas>
-      <p id="btVerdict" style="color:var(--mut);font-size:12px;line-height:1.65;margin-top:8px">Chưa chạy backtest. Lưu ý: 200 nến chỉ là mẫu ngắn — kết quả mang tính tham khảo, không kết luận lợi nhuận.</p>
-    </div>
-  </div>
-  <div class="card" style="grid-column:1/-1">
-    <div class="card-h"><h2><i>◆</i>Nhật ký lệnh backtest</h2><span class="sub" id="btLogSub">Các lệnh gần nhất của lần chạy cuối</span></div>
-    <div style="overflow-x:auto;max-height:300px;overflow-y:auto">
-      <table>
-        <thead><tr><th>Thời gian vào</th><th>Hướng</th><th>Entry</th><th>Thoát</th><th>Kết quả (R)</th><th>Số nến giữ</th><th>Lý do thoát</th></tr></thead>
-        <tbody id="btBody"><tr><td colspan="7" style="color:var(--mut)">Chưa có lệnh — chạy backtest để xem nhật ký.</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
 <!-- ============ EDUCATION ============ -->
 <section class="edu">
   <div class="edu-grid">
@@ -810,7 +777,7 @@ let state = {
   replayOn:false, replayIdx:0, replayPlaying:false, replayTimer:null,
   view:{start:0,count:0}, _drag:null, _loadingOlder:false, _lastOlderTry:0,
   filterMode:'swing',
-  scanResults:[], backtest:null,
+  scanResults:[],
   layers:{ob:true,fvg:true,liq:true,bos:true,sd:true,ema:true,eqh:true,heat:true},
   deriv:null, _derivPolling:false,
   analysis:null, hoverIdx:-1, openPrice:0,
@@ -2390,7 +2357,7 @@ function renderDeriv(){
 }
 
 /* =====================================================================
-   7) BAR REPLAY · SCREENER OKX · STRATEGY TESTER (ứng dụng từ video)
+   7) BAR REPLAY · SCREENER OKX
    ===================================================================== */
 /* ---------- Bar Replay ---------- */
 function rpLabelUpdate(){
@@ -2504,167 +2471,6 @@ async function runScreener(){
   }
   if(st) st.textContent='Đã quét '+ok.length+'/'+syms.length+' mã lúc '+new Date().toLocaleTimeString('vi-VN')+' · khung '+TF_OKX[state.tf]+' · bấm vào dòng để mở biểu đồ.';
   if(btn){ btn.disabled=false; btn.textContent='Quét ngay'; }
-}
-
-/* ---------- Strategy Tester / Backtest ICT-SMC ---------- */
-function runBacktest(){
-  if(state.replayOn) stopReplay();
-  const c=state.candles.length>400?state.candles.slice(-400):state.candles; // giới hạn 400 nến gần nhất để backtest không treo máy khi đã tải lịch sử dài
-  if(!c || c.length<80){ toast('Cần tải đủ nến OKX trước khi backtest'); return; }
-  const trades=[];
-  let prevBias='neutral';
-  let i=60;
-  while(i<c.length-1){
-    const an=analyze(c.slice(0,i+1));
-    const sig=an.bias;
-    const crossed = sig!=='neutral' && sig!==prevBias && Math.abs(an.score)>=1.6;
-    prevBias=sig;
-    if(!crossed || !an.plan){ i++; continue; }
-    const plan=an.plan, dir=plan.dir;
-    /* --- Cổng lọc chất lượng Pro: chỉ giữ setup hội tụ đủ điều kiện (tăng kỳ vọng R, bỏ lệnh trung bình yếu) --- */
-    const qMode=($('btQuality')&&$('btQuality').value)||'pro';
-    if(qMode==='pro'){
-      const okCount=an.checklist.filter(x=>x.ok).length;
-      const pdOk=dir===1? an.pdPct<=55 : an.pdPct>=45;
-      const sweepRecent=!!(an.lastSweep && (i-an.lastSweep.i)<=12 && an.lastSweep.dir===dir);
-      const patOk=!!(an.pattern && an.pattern.dir===dir);
-      const lastEv=an.events&&an.events.length?an.events[an.events.length-1]:null;
-      const evOk=!!(lastEv && lastEv.dir===dir && (i-lastEv.i)<=20);
-      const triggerOk=sweepRecent||patOk||evOk;
-      const extOk=(an.extTrend===0||an.extTrend===dir);
-      const zoneOk=!!an.plan; // plan chỉ tồn tại khi qua được lọc RR của chế độ hiện tại
-      const factors=[okCount>=5,pdOk,triggerOk,extOk,zoneOk,patOk].filter(Boolean).length;
-      if(factors<4){ i++; continue; } // chỉ cần đủ 4/6 điều kiện — không bắt buộc tuyệt đối từng điều kiện (tránh bóp mẫu/chọn lệnh đuổi)
-    }
-    const eIdx=i+1, entry=c[eIdx].o;
-    // Neo SL/TP theo giá vào THẬT (mở nến kế tiếp), giữ nguyên khoảng rủi ro hệ thống đã tính ở plan entry
-    const riskPlan=Math.abs(plan.entry-plan.sl);
-    const risk=riskPlan;
-    if(!(risk>0) || !isFinite(risk)){ i++; continue; }
-    const slPx=entry-dir*risk;
-    const tp1Px=entry+dir*risk*1.5, tp2Px=entry+dir*risk*3, tp3Px=entry+dir*risk*5;
-    const exitMode=($('btExit')&&$('btExit').value)||'partial';
-    let exit=null, exitIdx=Math.min(c.length-1, eIdx+72), reason='Hết thời gian (48+ nến)', r=null, hitTP1=false, hitTP2=false;
-    if(exitMode==='full'){
-      for(let j=eIdx;j<=exitIdx;j++){
-        const cd=c[j];
-        if(dir===1){
-          if(cd.l<=slPx){ exit=slPx; exitIdx=j; reason='Stop Loss'; break; }
-          if(cd.h>=tp1Px){ exit=tp1Px; exitIdx=j; reason='TP1 · RR 1:1.5'; hitTP1=true; break; }
-        }else{
-          if(cd.h>=slPx){ exit=slPx; exitIdx=j; reason='Stop Loss'; break; }
-          if(cd.l<=tp1Px){ exit=tp1Px; exitIdx=j; reason='TP1 · RR 1:1.5'; hitTP1=true; break; }
-        }
-      }
-      if(exit===null){ exit=c[exitIdx].c; }
-      r=dir*(exit-entry)/risk;
-    } else {
-      /* Chốt từng phần kiểu pro: 40% ở TP1 (1.5R) → SL về hòa vốn; 30% ở TP2 (3R) → khóa +1R; 30% runner tới TP3 (5R)/trail */
-      let stage=0, banked=0, wPx=0, done=false;
-      const hitSL=(cd,px)=> dir===1? cd.l<=px : cd.h>=px;
-      const hitTP=(cd,px)=> dir===1? cd.h>=px : cd.l<=px;
-      for(let j=eIdx;j<=exitIdx&&!done;j++){
-        const cd=c[j];
-        const curSL= stage===0? slPx : stage===1? entry : entry+dir*risk*1;
-        if(hitSL(cd,curSL)){
-          const rem= stage===0?1 : stage===1?0.6 : 0.3;
-          const rrExit=dir*(curSL-entry)/risk;
-          banked+=rem*rrExit; wPx+=rem*curSL; exitIdx=j; done=true;
-          reason= stage===0? 'Stop Loss' : stage===1? 'TP1 (40%) → hòa vốn phần còn lại' : 'TP từng phần → khóa lãi +1R (runner)';
-          break;
-        }
-        if(stage===0&&hitTP(cd,tp1Px)){ banked+=0.4*1.5; wPx+=0.4*tp1Px; stage=1; hitTP1=true; }
-        if(stage===1&&hitTP(cd,tp2Px)){ banked+=0.3*3; wPx+=0.3*tp2Px; stage=2; hitTP2=true; }
-        else if(stage===1){ continue; }
-        if(stage===2&&hitTP(cd,tp3Px)){ banked+=0.3*5; wPx+=0.3*tp3Px; stage=3; done=true; exitIdx=j; reason='TP từng phần → TP3 (5R)'; break; }
-        if(stage===2){ continue; }
-        if(stage===3){ done=true; break; }
-      }
-      if(!done){
-        const rem= stage===0?1 : stage===1?0.6 : stage===2?0.3 : 0;
-        const lastPx=c[exitIdx].c;
-        banked+=rem*(dir*(lastPx-entry)/risk); wPx+=rem*lastPx;
-        reason= stage===0? 'Hết thời gian (48+ nến)' : 'TP từng phần → thoát cuối giờ';
-      }
-      r=banked; exit=wPx;
-    }
-    trades.push({t:c[eIdx].t, dir, entry, exit, r, bars:exitIdx-eIdx+1, reason, score:an.score, hitTP1, hitTP2});
-    i=exitIdx+1; prevBias='neutral';
-  }
-  // Thống kê theo đơn vị R (bội số rủi ro mỗi lệnh)
-  const wins=trades.filter(t=>t.r>0), losses=trades.filter(t=>t.r<=0);
-  const totalR=trades.reduce((s,t)=>s+t.r,0);
-  const grossW=wins.reduce((s,t)=>s+t.r,0), grossL=Math.abs(losses.reduce((s,t)=>s+t.r,0));
-  let cum=0, peak=0, maxDD=0; const curve=[0];
-  trades.forEach(t=>{ cum+=t.r; curve.push(cum); peak=Math.max(peak,cum); maxDD=Math.max(maxDD,peak-cum); });
-  const stats={
-    n:trades.length,
-    winrate: trades.length? wins.length/trades.length*100 : 0,
-    totalR, avgR: trades.length? totalR/trades.length : 0,
-    avgWinR: wins.length? grossW/wins.length : 0,
-    avgLossR: losses.length? losses.reduce((s2,t)=>s2+t.r,0)/losses.length : 0,
-    tp1Pct: trades.length? trades.filter(t=>t.hitTP1).length/trades.length*100 : 0,
-    pf: grossL>0? grossW/grossL : (grossW>0?Infinity:0),
-    maxDD, curve
-  };
-  state.backtest={trades, stats};
-  renderBacktest(trades, stats);
-}
-function renderBacktest(trades, s){
-  const d=dec();
-  const box=(label,val,sub,color)=>'<div style="background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px"><small style="color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:700">'+label+'</small><div style="font-size:17px;font-weight:800;margin-top:3px;'+(color?'color:'+color:'')+'">'+val+'</div><small style="color:var(--mut);font-size:10.5px">'+sub+'</small></div>';
-  $('btStats').innerHTML=
-    box('Số lệnh', s.n, state.sym+' · '+TF_OKX[state.tf])+
-    box('Winrate', s.n? s.winrate.toFixed(1)+'%':'—', winsText(s), s.winrate>=45?'var(--up)':'var(--dn)')+
-    box('Tổng lợi nhuận (R)', (s.totalR>=0?'+':'')+s.totalR.toFixed(2)+'R', 'Avg '+s.avgR.toFixed(2)+'R/lệnh', s.totalR>=0?'var(--up)':'var(--dn)')+
-    box('Profit Factor', s.n? (isFinite(s.pf)?s.pf.toFixed(2):'∞'):'—', 'Tổng lời / tổng lỗ')+
-    box('Avg lệnh thắng', s.n? '+'+s.avgWinR.toFixed(2)+'R':'—', 'RR thực tế khi thắng', s.avgWinR>=1.5?'var(--up)':'var(--amber)')+
-    box('Đạt TP1', s.n? s.tp1Pct.toFixed(0)+'%':'—', trades.filter(t=>t.hitTP1).length+' / '+s.n+' lệnh')+
-    box('Max Drawdown', '-'+s.maxDD.toFixed(2)+'R', 'Sụt sâu nhất theo R')+
-    box('Kỳ vọng/lệnh', (s.avgR>=0?'+':'')+s.avgR.toFixed(2)+'R', s.avgR>0?'Dương — có lợi thế mẫu':'Chưa có lợi thế', s.avgR>0?'var(--up)':'var(--dn)');
-  function winsText(s){ return s.n? Math.round(s.winrate/100*s.n)+' thắng / '+s.n+' lệnh':'chưa có lệnh'; }
-  // Đường cong equity theo R
-  const cv=$('btCurve');
-  if(cv){
-    const g=cv.getContext('2d'), W=cv.width, H=cv.height;
-    g.clearRect(0,0,W,H);
-    const vals=s.curve.length>1?s.curve:[0,0];
-    let mn=Math.min(0,...vals), mx=Math.max(0,...vals); if(mx-mn<1e-9){mx+=1;mn-=1;}
-    const padY=8, X=i2=>10+(W-20)*i2/Math.max(1,vals.length-1), Y=v=>H-padY-(v-mn)/(mx-mn)*(H-padY*2);
-    g.strokeStyle='rgba(255,255,255,.25)'; g.setLineDash([4,4]);
-    g.beginPath(); g.moveTo(10,Y(0)); g.lineTo(W-10,Y(0)); g.stroke(); g.setLineDash([]);
-    g.strokeStyle=s.totalR>=0?'#22c55e':'#ef4444'; g.lineWidth=2; g.beginPath();
-    vals.forEach((v,i2)=>{ i2===0?g.moveTo(X(i2),Y(v)):g.lineTo(X(i2),Y(v)); });
-    g.stroke(); g.lineWidth=1;
-    g.fillStyle='#8b96b0'; g.font='10px Segoe UI'; g.textAlign='left';
-    g.fillText('Equity theo R · cuối: '+(s.totalR>=0?'+':'')+s.totalR.toFixed(2)+'R',10,12);
-  }
-  const spanDays=state.candles.length>1?((state.candles[state.candles.length-1].t-state.candles[0].t)/86400000).toFixed(1):'0';
-  const qLbl=($('btQuality')&&$('btQuality').value==='pro')?'lọc Pro ≥4/6 điều kiện':'tất cả tín hiệu đạt ngưỡng bias';
-  const eLbl=($('btExit')&&$('btExit').value==='partial')?'chốt từng phần nuôi TP2/TP3':'thoát hết ở TP1';
-  $('btVerdict').innerHTML = s.n===0
-    ? 'Không phát hiện tín hiệu đủ ngưỡng trên mẫu hiện tại. Thử khung thời gian khác hoặc kéo thêm lịch sử (tăng số nến tải).'
-    : ('Kết quả trên <b style="color:var(--txt)">'+s.n+' lệnh</b> trong '+spanDays+' ngày dữ liệu '+TF_OKX[state.tf]+' với <b style="color:var(--txt)">'+qLbl+' + '+eLbl+'</b> — '+
-       (s.n<8 ? '<b style="color:#fbbf24">mẫu lệnh quá ít để kết luận</b> — hãy tải thêm nến lịch sử (nút “Nến cũ hơn”) rồi chạy lại. '
-              : '')+
-       (s.avgR>0.25 ? 'kỳ vọng '+s.avgR.toFixed(2)+'R/lệnh đã tốt hơn mức thoát-all-ở-TP1 thông thường, nhưng mẫu ngắn vẫn có thể là ăn may (overfitting). Nên kiểm chứng thêm bằng walk-forward trên nhiều giai đoạn trước khi tin.'
-                    : s.avgR>0 ? 'kỳ vọng dương trên mẫu này nhưng còn mỏng — cân nhắc chỉ giữ lọc Pro và tải thêm lịch sử để kiểm chứng, đừng tăng khối lượng vì mẫu ngắn.'
-                               : 'kỳ vọng âm/t yếu trên mẫu này — hệ thống chưa chứng minh được lợi thế với luật hiện tại trên dữ liệu này.')); 
-  const body=$('btBody');
-  if(body){
-    if(!trades.length){ body.innerHTML='<tr><td colspan="7" style="color:var(--mut)">Không có lệnh nào khớp luật vào lệnh trong mẫu này.</td></tr>'; }
-    else{
-      body.innerHTML=trades.slice(-15).reverse().map(t=>
-        '<tr><td>'+fmtCandleTime(t.t)+'</td>'
-        +'<td><span class="pill '+(t.dir===1?'b-green':'b-red')+'">'+(t.dir===1?'LONG':'SHORT')+'</span></td>'
-        +'<td>'+fmt(t.entry,d)+'</td><td>'+fmt(t.exit,d)+'</td>'
-        +'<td style="font-weight:800" class="'+(t.r>0?'up':'dn')+'">'+(t.r>0?'+':'')+t.r.toFixed(2)+'R</td>'
-        +'<td>'+t.bars+'</td><td style="color:var(--mut)">'+t.reason+'</td></tr>'
-      ).join('');
-    }
-  }
-  const bb=$('btSym'); if(bb) bb.textContent=state.sym+' · '+TF_OKX[state.tf];
-  $('btLogSub').textContent=s.n+' lệnh · '+state.sym+' · '+TF_OKX[state.tf]+' · tổng '+s.totalR.toFixed(2)+'R · avg thắng +'+s.avgWinR.toFixed(2)+'R · đạt TP1 '+s.tp1Pct.toFixed(0)+'%';
 }
 
 /* ---------- Tải thêm nến lịch sử cũ hơn từ OKX (tham số before) ---------- */
@@ -2811,12 +2617,7 @@ function bindNewFeatures(){
     regenerate('auto'); toast('OKX Spot: '+state.sym);
     window.scrollTo({top:0,behavior:'smooth'});
   });
-  $('btBtn').addEventListener('click', ()=>{
-    const b=$('btBtn'); b.disabled=true; b.textContent='Đang backtest…';
-    setTimeout(()=>{ try{ runBacktest(); toast('Backtest xong: '+(state.backtest?state.backtest.trades.length:0)+' lệnh'); }
-      catch(err){ console.error(err); toast('Lỗi backtest: '+err.message); }
-      b.disabled=false; b.textContent='Chạy backtest trên 200 nến hiện tại'; },30);
-  });
+
 }
 
 /* =====================================================================
