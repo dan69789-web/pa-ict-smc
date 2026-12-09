@@ -477,8 +477,8 @@
           <label class="tog on" data-k="liq"><input type="checkbox" checked><span class="dot"></span>Thanh khoản (BSL/SSL)</label>
           <label class="tog on" data-k="heat"><input type="checkbox" checked><span class="dot"></span>Heatmap thanh khoản</label>
           <label class="tog on" data-k="bos"><input type="checkbox" checked><span class="dot"></span>BOS / CHoCH</label>
-          <label class="tog on" data-k="sd"><input type="checkbox" checked><span class="dot"></span>Cung / Cầu</label>
-          <label class="tog on" data-k="ema"><input type="checkbox" checked><span class="dot"></span>EMA 20/50</label>
+          <label class="tog" data-k="sd"><input type="checkbox"><span class="dot"></span>Cung / Cầu</label>
+          <label class="tog" data-k="ema"><input type="checkbox"><span class="dot"></span>EMA 20/50</label>
           <label class="tog on" data-k="eqh"><input type="checkbox" checked><span class="dot"></span>EQH / EQL</label>
         </div>
         <button class="btn ghost" id="loadOlderBtn" title="Tải thêm 200 nến lịch sử cũ hơn từ OKX">⟲ Nến cũ hơn</button>
@@ -648,30 +648,30 @@
 <section class="edu">
   <div class="edu-grid">
     <div class="card edu-card">
-      <h3><span>Price Action</span></h3>
+      <h3><span>Đọc nến &amp; cấu trúc</span></h3>
       <ul>
-        <li><code>BOS</code> — phá đỉnh/đáy cấu trúc theo xu hướng → xu hướng tiếp diễn.</li>
-        <li><code>CHoCH</code> — phá cấu trúc ngược hướng → dấu hiệu đảo chiều đầu tiên.</li>
-        <li><code>Engulfing / Pin Bar</code> — nến nhấn chìm / râu dài tại vùng quan trọng.</li>
-        <li><code>Displacement</code> — nến thân lớn liên tiếp, phá vỡ dứt khoát, là “dấu chân” của tiền lớn.</li>
+        <li><code>BOS</code> — giá phá đỉnh/đáy theo hướng cũ: xu hướng vẫn đi tiếp.</li>
+        <li><code>CHoCH</code> — giá phá ngược hướng cũ: dấu hiệu đầu tiên của đảo chiều.</li>
+        <li><code>Nến xác nhận</code> — nến nhấn chìm / râu dài, chỉ có giá trị khi xuất hiện đúng vùng quan trọng.</li>
+        <li><code>Cú chạy mạnh</code> — mấy cây nến thân to chạy một mạch, dấu hiệu tiền lớn vừa ra tay.</li>
       </ul>
     </div>
     <div class="card edu-card">
-      <h3>🎯 <span>ICT Concepts</span></h3>
+      <h3><span>Thanh khoản &amp; vị trí giá</span></h3>
       <ul>
-        <li><code>Liquidity Sweep</code> — quét đỉnh/đáy cũ (nơi đặt SL của đám đông) rồi quay vào → bẫy thanh khoản.</li>
-        <li><code>FVG</code> — khoảng trống giữa 3 nến khi di chuyển mạnh, giá thường hồi về lấp.</li>
-        <li><code>Premium / Discount</code> — mua ở Discount (dưới 50% biên), bán ở Premium (trên 50%).</li>
-        <li><code>Killzone</code> — khung giờ có biên độ &amp; tin cậy cao nhất trong ngày.</li>
+        <li><code>Quét thanh khoản</code> — giá đâm qua đỉnh/đáy cũ rồi quay đầu: bẫy lệnh dừng lỗ của đám đông.</li>
+        <li><code>Khoảng trống giá (FVG)</code> — đoạn giá bị bỏ trống khi chạy mạnh, thường quay lại lấp.</li>
+        <li><code>Giá thấp / giá cao trong biên</code> — canh mua khi giá ở nửa dưới biên, canh bán khi ở nửa trên.</li>
+        <li><code>Giờ vàng (Killzone)</code> — London 14–17h và New York 19:30–22:00 giờ VN: tín hiệu đáng tin nhất trong ngày.</li>
       </ul>
     </div>
     <div class="card edu-card">
-      <h3>🧱 <span>SMC</span></h3>
+      <h3><span>Vùng giá của dòng tiền lớn</span></h3>
       <ul>
-        <li><code>Order Block</code> — nến giảm cuối cùng trước nhịp tăng mạnh (vùng mua của tổ chức).</li>
-        <li><code>Mitigation Block</code> — vùng OB bị phá, trở thành rào cản lần quay lại.</li>
-        <li><code>Supply / Demand</code> — vùng gốc của cú bật mạnh, thường đóng vai trò hỗ trợ/kháng cự.</li>
-        <li><code>Internal vs External</code> — cấu trúc nội bộ (điểm vào) nằm trong cấu trúc lớn (định hướng).</li>
+        <li><code>Order Block</code> — vùng gom lệnh của tổ chức ngay trước một cú chạy mạnh; giá hồi về đây hay được đỡ/đẩy.</li>
+        <li><code>Vùng đã bị phá</code> — OB cũ bị đâm xuyên thì hết còn là điểm vào tốt, chỉ còn là kháng cự/hỗ trợ cũ.</li>
+        <li><code>Cung / Cầu</code> — chỗ giá từng bật mạnh lên/xuống, hay đóng vai trò hỗ trợ/kháng cự khi quay lại.</li>
+        <li><code>Khung lớn vs khung nhỏ</code> — khung lớn quyết định đánh hướng nào, khung nhỏ chỉ để tìm điểm vào đẹp.</li>
       </ul>
     </div>
   </div>
@@ -778,7 +778,7 @@ let state = {
   view:{start:0,count:0}, _drag:null, _loadingOlder:false, _lastOlderTry:0,
   filterMode:'swing',
   scanResults:[],
-  layers:{ob:true,fvg:true,liq:true,bos:true,sd:true,ema:true,eqh:true,heat:true},
+  layers:{ob:true,fvg:true,liq:true,bos:true,sd:false,ema:false,eqh:true,heat:true}, // mặc định chỉ bật lớp cốt lõi cho đỡ rối; Cung/Cầu & EMA bật tay khi cần
   deriv:null, _derivPolling:false,
   analysis:null, hoverIdx:-1, openPrice:0,
 };
@@ -1194,9 +1194,9 @@ function analyze(c){
   else if(trend===-1) add(-2,'Cấu trúc giảm (BOS ↓)','Đáy sau thấp hơn đáy trước — phe bán đang kiểm soát cấu trúc');
   else add(0,'Cấu trúc chưa rõ','Chưa có BOS/CHoCH xác nhận trong các swing gần nhất');
 
-  if(pdPct<35) add(1.5,'Vùng DISCOUNT ('+pdPct.toFixed(0)+'%)','Giá ở nửa dưới biên độ — vùng mua theo ICT, thuận lợi cho lệnh LONG');
-  else if(pdPct>65) add(-1.5,'Vùng PREMIUM ('+pdPct.toFixed(0)+'%)','Giá ở nửa trên biên độ — vùng bán theo ICT, thuận lợi cho lệnh SHORT');
-  else add(0,'Gần Equilibrium ('+pdPct.toFixed(0)+'%)','Giá quanh giữa biên độ — không có lợi thế vị thế, chờ giá về 2 đầu biên');
+  if(pdPct<35) add(1.5,'Vùng DISCOUNT ('+Math.max(0,Math.min(100,pdPct)).toFixed(0)+'%)','Giá ở nửa dưới biên độ — vùng mua theo ICT, thuận lợi cho lệnh LONG');
+  else if(pdPct>65) add(-1.5,'Vùng PREMIUM ('+Math.max(0,Math.min(100,pdPct)).toFixed(0)+'%)','Giá ở nửa trên biên độ — vùng bán theo ICT, thuận lợi cho lệnh SHORT');
+  else add(0,'Gần Equilibrium ('+Math.max(0,Math.min(100,pdPct)).toFixed(0)+'%)','Giá quanh giữa biên độ — không có lợi thế vị thế, chờ giá về 2 đầu biên');
 
   if(lastSweep && n-lastSweep.i<=12){
     if(lastSweep.dir===1) add(2,'Vừa quét SSL (đáy) & đảo lên','Râu nến quét xuống lấy thanh khoản dưới đáy rồi đóng ngược lên — dấu hiệu cá mập gom hàng');
@@ -1278,7 +1278,7 @@ function analyze(c){
   const inKillzone = isKillzoneNow();
   const checklist=[
     {ok: trend!==0, label:'Cấu trúc rõ ràng (BOS/CHoCH)', desc: trend===1?'Xu hướng tăng đã xác nhận':trend===-1?'Xu hướng giảm đã xác nhận':'Chưa xác nhận xu hướng'},
-    {ok: pdPct<40||pdPct>60, label:'Giá ở Discount / Premium', desc:'Hiện tại: '+pdPct.toFixed(0)+'% biên ('+(pdPct<50?'Discount':'Premium')+')'},
+    {ok: pdPct<40||pdPct>60, label:'Giá ở Discount / Premium', desc:'Hiện tại: '+Math.max(0,Math.min(100,pdPct)).toFixed(0)+'% biên ('+(pdPct<50?'Discount':'Premium')+')'},
     {ok: !!(lastSweep && n-lastSweep.i<=12), label:'Đã quét thanh khoản (Sweep)', desc: lastSweep?('Cách đây '+(n-1-lastSweep.i)+' nến tại '+fmt(lastSweep.price,dec())):'Chưa phát hiện quét gần đây'},
     {ok: !!(nearBullOB||nearBearOB), label:'Có Order Block chưa mitigate', desc: (activeOB.length)+' OB đang hoạt động'},
     {ok: activeFVG.length>0, label:'Còn FVG chưa lấp (IFVG)', desc: activeFVG.length+' FVG đang mở'},
@@ -1685,9 +1685,9 @@ function updatePanels(){
     : 'Chưa có lợi thế rõ — ưu tiên đứng ngoài, chờ giá về 2 đầu biên (Premium/Discount) hoặc xuất hiện MSS.';
 
   /* Premium / Discount */
-  $('pdMarker').style.left=a.pdPct+'%';
+  $('pdMarker').style.left=Math.max(0,Math.min(100,a.pdPct))+'%';
   const zoneTxt = a.pdPct<40?'DISCOUNT — vùng mua':a.pdPct>60?'PREMIUM — vùng bán':'EQUILIBRIUM — vùng trung lập';
-  $('pdPos').innerHTML=zoneTxt+' · <span style="color:var(--mut);font-weight:600">'+a.pdPct.toFixed(1)+'% biên</span>';
+  $('pdPos').innerHTML=zoneTxt+' · <span style="color:var(--mut);font-weight:600">'+Math.max(0,Math.min(100,a.pdPct)).toFixed(1)+'% biên</span>';
 
   /* Thống kê */
   const pc=a.pdPct;
@@ -1726,11 +1726,11 @@ function updatePanels(){
       else dolTxt='Chưa xác định được đỉnh/đáy thanh khoản';
     }
     // 4) Pha AMD: tích lũy → thao túng (quét) → phân phối (đi theo bias)
-    let amd='ACCUMULATION (tích lũy)';
+    let amd='Đang tích lũy, chưa rõ hướng';
     if(a.lastSweep && state.candles.length-1-a.lastSweep.i<=12){
-      amd = a.pattern && a.pattern.dir===a.lastSweep.dir ? 'MANIPULATION → DISTRIBUTION (đã quét & có nến xác nhận)'
-                                                          : 'MANIPULATION (vừa quét thanh khoản, chờ xác nhận)';
-    } else if(a.trend!==0 && Math.abs(a.score)>=1.6){ amd='DISTRIBUTION / EXPANSION (đang đi theo bias)'; }
+      amd = a.pattern && a.pattern.dir===a.lastSweep.dir ? 'Vừa quét thanh khoản và có nến xác nhận — bắt đầu đi thật'
+                                                          : 'Vừa quét thanh khoản — chờ nến xác nhận';
+    } else if(a.trend!==0 && Math.abs(a.score)>=1.6){ amd='Đang đi theo hướng chính'; }
     // 5) Điều kiện kích hoạt lệnh
     let trigger;
     const inZoneNow = a.plan && Math.abs(price-a.plan.entry)/price<0.004;
@@ -1741,19 +1741,19 @@ function updatePanels(){
     else if(a.bias==='short' && a.pdPct<40) trigger='Bias SHORT nhưng giá đang DISCOUNT — chờ hồi lên Premium/OB/FVG, không bán đuổi ở đáy.';
     else trigger='Chờ giá chạm vùng OB/FVG trong kế hoạch + nến xác nhận (Engulfing/Pin Bar/MSS) mới vào lệnh.';
     const steps=[
-      {ic:'01',t:'<b>1 · Bias khung lớn (ngoài): '+extTxt+'</b>',s:'Cấu trúc trong đang: '+intTxt+' — lệnh chỉ thuận theo khung lớn khi hai lớp đồng thuận.'},
-      {ic:'02',t:'<b>2 · Vị trí giá: '+zoneTxt+' ('+a.pdPct.toFixed(0)+'%)</b>',s:'Cách Equilibrium '+eqDist+'% biên · EQ = '+fmt(a.equilibrium,dec())+' USDT. Mua ở Discount, bán ở Premium.'},
-      {ic:'03',t:'<b>3 · Draw on Liquidity: '+dolTxt+'</b>',s:(a.asiaRange?'Asia Range hôm nay: '+fmt(a.asiaRange.low,dec())+' – '+fmt(a.asiaRange.high,dec())+' USDT (hộp thanh khoản đầu ngày).':'Chưa đủ dữ liệu phiên Á trong mẫu nến này.')},
-      {ic:'04',t:'<b>4 · Pha thị trường (AMD): '+amd+'</b>',s:a.lastSweep?('Sweep gần nhất: '+(a.lastSweep.dir===1?'quét SSL':'quét BSL')+' tại '+fmt(a.lastSweep.price,dec())+', cách đây '+(state.candles.length-1-a.lastSweep.i)+' nến.'):'Chưa phát hiện cú quét thanh khoản gần đây.'},
-      {ic:'05',t:'<b>5 · Kích hoạt lệnh</b>',s:trigger},
+      {ic:'01',t:'<b>1 · Hướng đi chính (khung lớn): '+extTxt+'</b>',s:'Khung nhỏ đang: '+intTxt+'. Chỉ đánh thuận theo khung lớn khi hai tầng cùng hướng.'},
+      {ic:'02',t:'<b>2 · Giá đang cao hay thấp trong biên: '+zoneTxt+' ('+Math.max(0,Math.min(100,a.pdPct)).toFixed(0)+'%)</b>',s:'Mốc giữa biên (EQ) = '+fmt(a.equilibrium,dec())+' USDT. Giá thấp trong biên thì canh mua, giá cao thì canh bán — không đánh giữa biên.'},
+      {ic:'03',t:'<b>3 · Giá đang bị hút về đâu (thanh khoản): '+dolTxt+'</b>',s:(a.asiaRange?'Vùng giá phiên Á hôm nay: '+fmt(a.asiaRange.low,dec())+' – '+fmt(a.asiaRange.high,dec())+' USDT.':'Chưa đủ dữ liệu phiên Á trong mẫu nến này.')},
+      {ic:'04',t:'<b>4 · Thị trường đang ở pha nào: '+amd+'</b>',s:a.lastSweep?('Cú quét gần nhất: '+(a.lastSweep.dir===1?'quét đáy rồi bật lên':'quét đỉnh rồi đảo xuống')+' tại '+fmt(a.lastSweep.price,dec())+', cách đây '+(state.candles.length-1-a.lastSweep.i)+' nến.'):'Chưa phát hiện cú quét thanh khoản gần đây.'},
+      {ic:'05',t:'<b>5 · Chờ tín hiệu gì để vào</b>',s:trigger},
     ];
     if(a.plan){
-      steps.push({ic:'06',t:'<b>6 · Kế hoạch & vô hiệu hóa</b>',
-        s:(a.plan.dir===1?'LONG':'SHORT')+' · Entry '+fmt(a.plan.entry,dec())+' · SL '+fmt(a.plan.sl,dec())+' · TP1 '+fmt(a.plan.tp1,dec())+' · TP2 '+fmt(a.plan.tp2,dec())+'. Luận điểm bị vô hiệu khi giá đóng '+(a.plan.dir===1?'dưới':'trên')+' SL — khi đó đứng ngoài, không gồng lỗ.'});
+      steps.push({ic:'06',t:'<b>6 · Kế hoạch và điểm hủy lệnh</b>',
+        s:(a.plan.dir===1?'LONG':'SHORT')+' · Entry '+fmt(a.plan.entry,dec())+' · SL '+fmt(a.plan.sl,dec())+' · TP1 '+fmt(a.plan.tp1,dec())+' · TP2 '+fmt(a.plan.tp2,dec())+'. Hủy lệnh khi giá đóng '+(a.plan.dir===1?'dưới':'trên')+' SL — khi đó đứng ngoài, không gồng lỗ.'});
     } else if(a.planFilteredReason) {
-      steps.push({ic:'06',t:'<b>6 · Kế hoạch & vô hiệu hóa — ĐÃ LỌC BỎ</b>',s:a.planFilteredReason+' Chờ cấu trúc mới đủ lớn rồi mới xét lệnh.'});
+      steps.push({ic:'06',t:'<b>6 · Kế hoạch và điểm hủy lệnh — ĐÃ LỌC BỎ</b>',s:a.planFilteredReason+' Chờ cấu trúc mới đủ lớn rồi mới xét lệnh.'});
     } else {
-      steps.push({ic:'06',t:'<b>6 · Kế hoạch & vô hiệu hóa</b>',s:'Chưa có kế hoạch lệnh (bias chưa đủ ngưỡng). Vô hiệu hóa mọi ý định vào lệnh cho tới khi điểm số đạt ≥ +1.6 (LONG) hoặc ≤ −1.6 (SHORT).'});
+      steps.push({ic:'06',t:'<b>6 · Kế hoạch và điểm hủy lệnh</b>',s:'Chưa có kế hoạch lệnh (hướng đi chưa đủ rõ). Chưa tính chuyện vào lệnh cho tới khi điểm đạt ≥ +1.6 (LONG) hoặc ≤ −1.6 (SHORT).'});
     }
     el.innerHTML=steps.map(s2=>'<div class="why-row"><div class="arr">'+s2.ic+'</div><div>'+s2.t+'<small>'+s2.s+'</small></div></div>').join('');
   }
@@ -2702,7 +2702,7 @@ function aiScenarioSection(s){
   const invShort = a.lastHigh? 'đóng cửa trên swing high '+fp(a.lastHigh.price) : 'mất cấu trúc giảm (CHoCH lên)';
   if(s.bias==='long'){
     return '**KỊCH BẢN CHÍNH — LONG khi hồi về vùng giá trị:**\n'
-      +'• Điều kiện: giá hồi về Discount / Bullish OB / Bullish FVG (đang ở '+s.pdPct.toFixed(0)+'% biên — '+(s.pdPct>60?'PREMIUM nên TUYỆT ĐỐI không mua đuổi ở đỉnh, phải chờ hồi':'vùng thuận lợi để chờ điểm vào')+') và xuất hiện nến xác nhận hoặc MSS trong.\n'
+      +'• Điều kiện: giá hồi về Discount / Bullish OB / Bullish FVG (đang ở '+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'% biên — '+(s.pdPct>60?'PREMIUM nên TUYỆT ĐỐI không mua đuổi ở đỉnh, phải chờ hồi':'vùng thuận lợi để chờ điểm vào')+') và xuất hiện nến xác nhận hoặc MSS trong.\n'
       +(p? '• Entry '+fp(p.entry)+' · SL '+fp(p.sl)+' · TP1 '+fp(p.tp1)+' · TP2 '+fp(p.tp2)+' · TP3 '+fp(p.tp3)+' (theo kế hoạch hệ thống).\n'
           : '• Chưa có entry đạt chuẩn RR/lọc tín hiệu — xem dòng RR ở mục rủi ro bên dưới, chưa vào lệnh.\n')
       +'• Mục tiêu thanh khoản (Draw on Liquidity): '+s.dolLabel+' '+fp(s.dolPrice)+' ('+aiPct(s.dolDistPct,2)+'%).\n'
@@ -2713,7 +2713,7 @@ function aiScenarioSection(s){
   }
   if(s.bias==='short'){
     return '**KỊCH BẢN CHÍNH — SHORT khi hồi lên vùng giá trị:**\n'
-      +'• Điều kiện: giá hồi về Premium / Bearish OB / Bearish FVG (đang ở '+s.pdPct.toFixed(0)+'% biên — '+(s.pdPct<40?'DISCOUNT nên TUYỆT ĐỐI không bán đuổi ở đáy, phải chờ hồi':'vùng thuận lợi để chờ điểm vào')+') và xuất hiện nến xác nhận hoặc MSS trong.\n'
+      +'• Điều kiện: giá hồi về Premium / Bearish OB / Bearish FVG (đang ở '+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'% biên — '+(s.pdPct<40?'DISCOUNT nên TUYỆT ĐỐI không bán đuổi ở đáy, phải chờ hồi':'vùng thuận lợi để chờ điểm vào')+') và xuất hiện nến xác nhận hoặc MSS trong.\n'
       +(p? '• Entry '+fp(p.entry)+' · SL '+fp(p.sl)+' · TP1 '+fp(p.tp1)+' · TP2 '+fp(p.tp2)+' · TP3 '+fp(p.tp3)+' (theo kế hoạch hệ thống).\n'
           : '• Chưa có entry đạt chuẩn RR/lọc tín hiệu — xem dòng RR ở mục rủi ro bên dưới, chưa vào lệnh.\n')
       +'• Mục tiêu thanh khoản (Draw on Liquidity): '+s.dolLabel+' '+fp(s.dolPrice)+' ('+aiPct(s.dolDistPct,2)+'%).\n'
@@ -2723,7 +2723,7 @@ function aiScenarioSection(s){
       +'• Ngược lại nếu giá quét thẳng lên lấy BSL rồi đảo xuống kèm MSS giảm, đó là bẫy mua đuổi — kịch bản SHORT càng được củng cố.';
   }
   return '**CHƯA CÓ BIAS ĐỦ MẠNH — ĐỨNG NGOÀI, XÉT 2 KỊCH BẢN ĐIỀU KIỆN:**\n'
-    +'• Điểm hệ thống hiện tại '+s.score.toFixed(1)+' (ngưỡng vào lệnh ±1.6). Giá đang '+s.pdPct.toFixed(0)+'% biên. Chưa đuổi theo bất kỳ hướng nào ở giữa biên.\n'
+    +'• Điểm hệ thống hiện tại '+s.score.toFixed(1)+' (ngưỡng vào lệnh ±1.6). Giá đang '+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'% biên. Chưa đuổi theo bất kỳ hướng nào ở giữa biên.\n'
     +'• **Kịch bản A (LONG):** giá quét xuống lấy SSL '+fp(a.lastLow?a.lastLow.price:null)+' rồi đóng ngược lên (MSS/Engulfing tăng) tại vùng Discount → xét LONG theo kế hoạch khi điểm đạt ngưỡng.\n'
     +'• **Kịch bản B (SHORT):** giá quét lên lấy BSL '+fp(a.lastHigh?a.lastHigh.price:null)+' rồi đóng ngược xuống (MSS/Engulfing giảm) tại vùng Premium → xét SHORT theo kế hoạch khi điểm đạt ngưỡng.\n'
     +'• Vô hiệu hóa cả hai ý định khi giá đóng ngoài swing đối nghịch: dưới '+fp(a.lastLow?a.lastLow.price:null)+' (ngược A) hoặc trên '+fp(a.lastHigh?a.lastHigh.price:null)+' (ngược B) mà không có cú quét ngược vào trong.';
@@ -2732,8 +2732,8 @@ function aiRiskLines(s){
   const out=[];
   const a=s.a;
   if(a.planFilteredReason) out.push(a.planFilteredReason);
-  if(s.bias==='long' && s.pdPct>60) out.push('Bias LONG nhưng giá ở Premium ('+s.pdPct.toFixed(0)+'%) — rủi ro mua đuổi đỉnh, chỉ mua khi hồi Discount.');
-  if(s.bias==='short' && s.pdPct<40) out.push('Bias SHORT nhưng giá ở Discount ('+s.pdPct.toFixed(0)+'%) — rủi ro bán đuổi đáy, chỉ bán khi hồi Premium.');
+  if(s.bias==='long' && s.pdPct>60) out.push('Bias LONG nhưng giá ở Premium ('+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'%) — rủi ro mua đuổi đỉnh, chỉ mua khi hồi Discount.');
+  if(s.bias==='short' && s.pdPct<40) out.push('Bias SHORT nhưng giá ở Discount ('+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'%) — rủi ro bán đuổi đáy, chỉ bán khi hồi Premium.');
   if(s.frPct!=null && s.frPct>0.03) out.push('Funding nóng phía Long — một cú quét xuống có thể kích hoạt thanh lý dây chuyền.');
   if(s.frPct!=null && s.frPct<-0.03) out.push('Funding nóng phía Short — một cú quét lên có thể gây short-squeeze.');
   if(s.d && s.d.lsRatio!=null && s.d.lsRatio>1.7) out.push('Tài khoản Long đông bất thường (LS '+s.d.lsRatio.toFixed(2)+') — đám đông dễ bị quét cùng lúc.');
@@ -2754,7 +2754,7 @@ function buildLocalReportLegacy(s){
     +'**1 · BỐI CẢNH & BIAS**\n'
     +'• Bias tổng hợp: **'+s.biasTxt+'** (điểm '+s.score.toFixed(1)+', độ đồng thuận '+s.conf+'/100).\n'
     +'• Cấu trúc khung lớn: '+extTxt+' · cấu trúc trong: '+intTxt+(a.pattern? ' · Mẫu nến gần nhất: '+a.pattern.name:' · Chưa có mẫu nến xác nhận gần đây')+'.\n'
-    +'• Vị thế trong biên: '+s.pdPct.toFixed(0)+'% '+(s.pdPct<40?'(DISCOUNT — vùng mua)':s.pdPct>60?'(PREMIUM — vùng bán)':'(EQUILIBRIUM — vùng giữa, hạn chế vào lệnh)')+' · EQ '+fp(s.equilibrium)+'.\n\n'
+    +'• Vị thế trong biên: '+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'% '+(s.pdPct<40?'(DISCOUNT — vùng mua)':s.pdPct>60?'(PREMIUM — vùng bán)':'(EQUILIBRIUM — vùng giữa, hạn chế vào lệnh)')+' · EQ '+fp(s.equilibrium)+'.\n\n'
     +'**2 · THANH KHOẢN & HEATMAP**\n'
     +'• Draw on Liquidity kế tiếp: '+s.dolLabel+' '+fp(s.dolPrice)+' ('+aiPct(s.dolDistPct,2)+'%).\n'
     +'• Hồ thanh khoản nóng nhất: '+hotTxt+'.\n'
@@ -2895,7 +2895,7 @@ function buildProAssessment(s){
   dims.push({label:'Đa khung (HTF→LTF)',score:clamp100(htfSigned),w:0.25,note:htfNote});
   // 2) Vị trí trong biên
   const locScore=a.pdPct<35?75:a.pdPct<50?35:a.pdPct>65?-75:-35;
-  dims.push({label:'Vị trí Premium/Discount',score:locScore,w:0.18,note:a.pdPct.toFixed(0)+'% biên · EQ '+fp(a.equilibrium)});
+  dims.push({label:'Vị trí Premium/Discount',score:locScore,w:0.18,note:Math.max(0,Math.min(100,a.pdPct)).toFixed(0)+'% biên · EQ '+fp(a.equilibrium)});
   // 3) Chỗ trống tới thanh khoản (room theo RR)
   const roomScore=roomR>=3?70:roomR>=2?45:roomR>=1?10:-30;
   dims.push({label:'Dư địa tới thanh khoản',score:roomScore,w:0.15,note:'mục tiêu gần nhất đủ ≈ '+roomR.toFixed(1)+'R từ vùng vào ứng viên'});
@@ -2979,19 +2979,21 @@ function buildProReport(s){
   return '**PRO TRADER BRIEF — '+state.sym+' · '+TF_OKX[state.tf]+'** ('+fmtCandleTime(s.lc.t)+' VN, giá '+fp(s.price)+')\n\n'
     +'**KẾT LUẬN ĐIỀU HÀNH:** Hạng setup **'+b.grade+'** — '+b.action+'.\n'
     +'• Điểm hội tụ có hướng: '+(b.total>=0?'+':'')+b.total.toFixed(0)+'/100 về phía '+dirWord+' · Hệ thống gốc: '+s.biasTxt+' (điểm '+s.score.toFixed(1)+').\n'
-    +'• Entry model đang xét: **'+b.model+'**.\n\n'
-    +'**1 · ĐA KHUNG & REGIME (bài của người có kinh nghiệm: khung lớn quyết định, khung nhỏ chỉ tìm điểm vào)**\n'
+    +'• Entry model đang xét: **'+b.model+'**.\n'
+    +'• Nói ngắn gọn: khung lớn đang '+(frames.length?frames.map(f=>f.bar+' '+(f.trend===1?'tăng':f.trend===-1?'giảm':'đi ngang')).join(' · '):'chưa rõ')+', giá ở '+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'% biên ('+(s.pdPct<40?'thấp — canh mua':s.pdPct>60?'cao — canh bán':'giữa biên — không ngon để đánh')+'), đang bị hút về '+fp(s.dolPrice)+'.\n'
+    +'• Việc cần làm ngay: '+b.action+'.\n\n'
+    +'**1 · Xu hướng lớn đang đi đâu (khung lớn quyết định, khung nhỏ chỉ tìm điểm vào)**\n'
     +(frames.length? frames.map(f=>'• '+f.bar+': '+(f.trend===1?'Tăng':f.trend===-1?'Giảm':'đi ngang')+' · bias '+f.bias+' · Premium/Discount '+f.pd.toFixed(0)+'%').join('\n')+'\n':'• Chưa tải được khung lớn hơn (chế độ mô phỏng) — dùng cấu trúc ngoài của khung hiện tại: '+(a.extTrend===1?'Tăng':a.extTrend===-1?'Giảm':'chưa rõ')+'.\n')
     +'• Cấu trúc trong: '+(s.trend===1?'Tăng (HH/HL)':s.trend===-1?'Giảm (LH/LL)':'chưa rõ')+(a.pattern?' · Mẫu nến: '+a.pattern.name:'')+'.\n'
     +'• Regime: **'+(pm.regime||'—')+'** (hiệu quả xu hướng '+(((pm.eff||0)*100).toFixed(0))+'%) · ATR percentile '+((pm.atrPctile!=null)?pm.atrPctile.toFixed(0)+'%':'—')+' · ATR đang '+(pm.atrRatio!=null?(pm.atrRatio>=1?'mở rộng':'nén lại'):'—')+' so với trung bình 50 nến.\n\n'
-    +'**2 · GIÁ TRỊ THỊ TRƯỜNG (VWAP + Volume Profile — nơi tổ chức định giá)**\n'
+    +'**2 · Giá đang đắt hay rẻ so với mức thị trường chấp nhận (VWAP + vùng giao dịch nhiều)**\n'
     +'• VWAP 50 nến: '+fp(pm.vwap)+' · POC (giá được giao dịch nhiều nhất): '+fp(pm.poc)+' · Vùng giá trị 70%: '+fp(pm.val)+' – '+fp(pm.vah)+'.\n'
     +'• Giá đang '+(pm.vwap?(s.price>=pm.vwap?'trên VWAP — phe mua đang trả giá cao hơn mức chấp nhận trung bình':'dưới VWAP — phe bán đang chiếm ưu thế giá'):'chưa xác định được VWAP')+'.\n\n'
-    +'**3 · THANH KHOẢN, ICT & WYCKOFF**\n'
+    +'**3 · Thanh khoản đang hút giá về đâu**\n'
     +'• Draw on Liquidity: '+s.dolLabel+' '+fp(s.dolPrice)+' ('+aiPct(s.dolDistPct,2)+'%). Hồ nóng: '+hotTxt+'.\n'
     +'• Pha AMD/Wyckoff: '+(a.lastSweep&&dispCandles().length-1-a.lastSweep.i<=15? 'MANIPULATION (vừa quét '+(a.lastSweep.dir===1?'đáy — spring/gom hàng':'đỉnh — upthrust/phân phối')+')' : (pm.regime&&pm.regime.indexOf('RANGE')===0?'ACCUMULATION/DISTRIBUTION trong biên — chờ cú quét biên':'EXPANSION theo cấu trúc'))+'.\n'
     +'• Asia Range: '+(s.asia?fp(s.asia.low)+' – '+fp(s.asia.high):'không xác định trong mẫu')+' · Killzone: '+(s.kz?s.kz.name+' đang mở':'đang ngoài — kiên nhẫn, setup tốt nhất tập trung ở London/NY')+'.\n\n'
-    +'**4 · THANG ĐIỂM HỘI TỤ CỦA PRO (trọng số theo thứ bậc kinh nghiệm)**\n'
+    +'**4 · Điểm hội tụ: các yếu tố đang ủng hộ hướng nào, yếu tố nào phản đối**\n'
     +b.dims.map(d2=>'• '+d2.label+': **'+(d2.score>=0?'+':'')+d2.score.toFixed(0)+'** — '+d2.note).join('\n')+'\n\n'
     +'**5 · PHÁI SINH OKX**\n'
     +'• '+L.funding+'\n• '+L.oi+'\n• '+L.ls+'\n• '+L.taker+'\n• '+L.book+'\n• '+L.liq+'\n\n'
@@ -3008,7 +3010,7 @@ function buildProReport(s){
     +'Câu thần chú của người đánh lâu năm: **đứng ngoài cũng là một vị thế**. Chưa đủ trigger + chưa đủ RR thì không có lệnh — kể cả khi bias đúng một nửa.\n'
     +'_(Phân tích tự động theo PA/ICT/SMC/Wyckoff/VWAP/Volume/phái sinh tại thời điểm bấm — giáo dục, không phải khuyến nghị đầu tư.)_';
 }
-const PRO_BRAIN_TEXT='HỒ SƠ PRO TRADER 30 NĂM KINH NGHIỆM — hãy suy luận đúng thứ bậc này: (1) Đa khung thời gian: khung lớn (1D/4H) quyết định BIAS, khung hiện tại quyết định cấu trúc, khung nhỏ chỉ tìm TRIGGER — lệnh luôn thuận khung lớn, không bao giờ vào lệnh ngược khung lớn vì một nến đẹp. (2) Thanh khoản trước giá: luôn hỏi giá đang đi tới hồ thanh khoản nào (BSL/SSL/EQH/EQL/Asia Range/mốc tròn), mua chỉ ở Discount, bán chỉ ở Premium, mục tiêu là thanh khoản đối nghịch chứ không phải con số TP tùy tiện; RR được tính tới thanh khoản thật gần nhất. (3) PA: HH/HL/LH/LL, BOS tiếp diễn khác CHoCH đảo chiều, displacement thân nến lớn, engulfing/pin bar chỉ có giá trị tại vùng (OB/FVG/S-D/biên), failed breakout/turtle soup. (4) ICT: Killzone, AMD (tích lũy-thao túng-phân phối), sweep thanh khoản (Judas/spring/upthrust) rồi mới MSS, FVG/IFVG, OB/mitigation/breaker, entry model kinh điển là Sweep + MSS + Displacement + hồi FVG. (5) SMC: phân biệt cấu trúc trong/ngoài, inducement, mitigation block đã giảm qua không còn là vùng vào chất lượng. (6) Wyckoff/VWAP/Volume: spring trong accumulation, upthrust trong distribution, tôn trọng POC/VAH/VAL và VWAP như vùng định giá của tổ chức. (7) Regime: thị trường trend thì đánh breakout/pullback theo xu hướng, range thì chỉ đánh hai biên và đứng giữa không giao dịch; ATR nén là lúc chờ bung, ATR mở rộng quá đà là lúc cẩn trọng đuổi giá. (8) Phái sinh OKX: funding/OI/LS/taker/liquidation/heatmap chỉ là lớp xác nhận sentiment và mức độ crowded của đòn bẩy — funding nóng ngược hướng lệnh là tín hiệu cảnh báo squeeze, không bao giờ dùng phái sinh thay thế cấu trúc giá. (9) Quản trị rủi ro: SL nằm ngoài cấu trúc kèm đệm ATR, chỉ vào khi RR tới thanh khoản >=2R cho swing, đóng một phần ở TP1 rồi dời hòa vốn, tuyệt đối không cộng lệnh thua lỗ, không giao dịch khi thiếu trigger, ghi nhận into nếu thiếu hội tụ thì ĐỨNG NGOÀI là quyết định đúng. Khi có xung đột giữa các trường phái, hãy nêu rõ xung đột và hạ hạng setup thay vì thiên vị một tín hiệu lẻ. Ngoài kết luận giao dịch, bạn còn là trợ lý học thuật và huấn luyện viên: giải thích khái niệm bằng ví dụ trên chart hiện tại, review lệnh người dùng dán vào (điểm vào/SL/TP, RR, vị trí Premium/Discount, có hợp HTF không, sai ở đâu), lên kế hoạch cải thiện, tính khối lượng khi được cấp số liệu vốn/rủi ro, và so sánh cơ hội giữa các coin khi snapshot có dữ liệu screener. Mọi câu trả lời phải tự chứa lý do và con số, tuyệt đối không đá sang bảo người dùng tự đi xem chỗ khác.';
+const PRO_BRAIN_TEXT='HỒ SƠ PRO TRADER 30 NĂM KINH NGHIỆM — hãy suy luận đúng thứ bậc này: (1) Đa khung thời gian: khung lớn (1D/4H) quyết định BIAS, khung hiện tại quyết định cấu trúc, khung nhỏ chỉ tìm TRIGGER — lệnh luôn thuận khung lớn, không bao giờ vào lệnh ngược khung lớn vì một nến đẹp. (2) Thanh khoản trước giá: luôn hỏi giá đang đi tới hồ thanh khoản nào (BSL/SSL/EQH/EQL/Asia Range/mốc tròn), mua chỉ ở Discount, bán chỉ ở Premium, mục tiêu là thanh khoản đối nghịch chứ không phải con số TP tùy tiện; RR được tính tới thanh khoản thật gần nhất. (3) PA: HH/HL/LH/LL, BOS tiếp diễn khác CHoCH đảo chiều, displacement thân nến lớn, engulfing/pin bar chỉ có giá trị tại vùng (OB/FVG/S-D/biên), failed breakout/turtle soup. (4) ICT: Killzone, AMD (tích lũy-thao túng-phân phối), sweep thanh khoản (Judas/spring/upthrust) rồi mới MSS, FVG/IFVG, OB/mitigation/breaker, entry model kinh điển là Sweep + MSS + Displacement + hồi FVG. (5) SMC: phân biệt cấu trúc trong/ngoài, inducement, mitigation block đã giảm qua không còn là vùng vào chất lượng. (6) Wyckoff/VWAP/Volume: spring trong accumulation, upthrust trong distribution, tôn trọng POC/VAH/VAL và VWAP như vùng định giá của tổ chức. (7) Regime: thị trường trend thì đánh breakout/pullback theo xu hướng, range thì chỉ đánh hai biên và đứng giữa không giao dịch; ATR nén là lúc chờ bung, ATR mở rộng quá đà là lúc cẩn trọng đuổi giá. (8) Phái sinh OKX: funding/OI/LS/taker/liquidation/heatmap chỉ là lớp xác nhận sentiment và mức độ crowded của đòn bẩy — funding nóng ngược hướng lệnh là tín hiệu cảnh báo squeeze, không bao giờ dùng phái sinh thay thế cấu trúc giá. (9) Quản trị rủi ro: SL nằm ngoài cấu trúc kèm đệm ATR, chỉ vào khi RR tới thanh khoản >=2R cho swing, đóng một phần ở TP1 rồi dời hòa vốn, tuyệt đối không cộng lệnh thua lỗ, không giao dịch khi thiếu trigger, ghi nhận into nếu thiếu hội tụ thì ĐỨNG NGOÀI là quyết định đúng. Khi có xung đột giữa các trường phái, hãy nêu rõ xung đột và hạ hạng setup thay vì thiên vị một tín hiệu lẻ. TRÌNH BÀY ĐƠN GIẢN: câu ngắn, tiếng đời thường là chính; thuật ngữ chuyên môn (BOS, FVG, OB, MSS...) chỉ dùng khi cần và luôn kèm giải thích tiếng Việt thường trong ngoặc ngay sau đó; mở đầu bằng kết luận hành động một câu rồi mới tới lý do; tránh liệt kê dài dòng các tên mô hình ít người dùng. Ngoài kết luận giao dịch, bạn còn là trợ lý học thuật và huấn luyện viên: giải thích khái niệm bằng ví dụ trên chart hiện tại, review lệnh người dùng dán vào (điểm vào/SL/TP, RR, vị trí Premium/Discount, có hợp HTF không, sai ở đâu), lên kế hoạch cải thiện, tính khối lượng khi được cấp số liệu vốn/rủi ro, và so sánh cơ hội giữa các coin khi snapshot có dữ liệu screener. Mọi câu trả lời phải tự chứa lý do và con số, tuyệt đối không đá sang bảo người dùng tự đi xem chỗ khác.';
 
 /* ---------- Trợ lý giao dịch: parse số từ câu hỏi của người dùng ---------- */
 function parseNumToken(tok){
@@ -3121,8 +3123,8 @@ function buildLocalAnswer(qRaw,s){
         else if(nearestZone.dA<=0.5) goods.push('Entry sát vùng '+nearestZone.label+' (cách giữa vùng '+nearestZone.dA.toFixed(1)+'×ATR) — chấp nhận được nếu có nến xác nhận.');
         else issues.push('Entry cách vùng '+nearestZone.label+' gần nhất ('+fp2(nearestZone.mid)+') tới '+nearestZone.dA.toFixed(1)+'×ATR — vào lệnh hơi xa vùng giá trị, dễ bị quét ngược trước khi chạy.');
       } else issues.push('Không thấy OB/FVG/S-D cùng chiều đủ chuẩn lọc gần entry này — vùng vào chưa có hậu thuẫn.');
-      if(tn.dir===1&&s.pdPct>65) issues.push('Giá hiện tại đang ở PREMIUM ('+s.pdPct.toFixed(0)+'%) — mua đuổi ở vùng cao theo ICT là sai vị trí (lưu ý: đây là vị thế giá hiện tại, không phải tại thời điểm vào lệnh cũ).');
-      if(tn.dir===-1&&s.pdPct<35) issues.push('Giá hiện tại đang ở DISCOUNT ('+s.pdPct.toFixed(0)+'%) — bán đuổi ở vùng thấp theo ICT là sai vị trí (lưu ý: đây là vị thế giá hiện tại).');
+      if(tn.dir===1&&s.pdPct>65) issues.push('Giá hiện tại đang ở PREMIUM ('+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'%) — mua đuổi ở vùng cao theo ICT là sai vị trí (lưu ý: đây là vị thế giá hiện tại, không phải tại thời điểm vào lệnh cũ).');
+      if(tn.dir===-1&&s.pdPct<35) issues.push('Giá hiện tại đang ở DISCOUNT ('+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'%) — bán đuổi ở vùng thấp theo ICT là sai vị trí (lưu ý: đây là vị thế giá hiện tại).');
       if((tn.dir===1&&s.bias==='long')||(tn.dir===-1&&s.bias==='short')) goods.push('Cùng chiều bias hệ thống hiện tại ('+s.biasTxt+').');
       else if(s.bias!=='neutral') issues.push('Ngược bias hệ thống hiện tại ('+s.biasTxt+') — vào lệnh ngược hệ thống cần lý do rất mạnh.');
       const fr=s.pro&&s.pro.frames?s.pro.frames:[];
@@ -3179,7 +3181,7 @@ function buildLocalAnswer(qRaw,s){
     const concept=(title,body,example)=>'**'+title+'**\n'+body+(example?'\n\n**Trên chart lúc này:** '+example:'');
     if(q.includes('fvg')||q.includes('fair value')||q.includes('imbalance')||q.includes('khoang trong')){
       const f=a.activeFVG&&a.activeFVG.length?a.activeFVG[a.activeFVG.length-1]:null;
-      return concept('FVG — Fair Value Gap (ICT)','Là khoảng trống giá bị bỏ lại khi thị trường di chuyển đủ mạnh bằng 3 cây nến: giá chạy qua mà không đấu giá lại vùng giữa. FVG chưa được lấp như một nam châm hút giá quay lại; nếu giá xuyên qua và đóng cửa đảo chiều phía bên kia thì nó thành IFVG (đảo ngược tác dụng thành kháng cự/hỗ trợ).', f?('FVG '+(f.dir===1?'tăng':'giảm')+' gần nhất chưa lấp ở '+fp3(f.bottom)+' – '+fp3(f.top)+' — đó là vùng giá có xu hướng hồi về kiểm tra, thường là nơi đặt lệnh chờ theo hướng của cú displacement.'):'hiện không có FVG đủ chuẩn lọc đang mở — thị trường chưa có cú đi mạnh đủ lớn gần đây.');
+      return concept('FVG — khoảng trống giá (ICT)','Nôm na: giá chạy quá nhanh nên bỏ lại một đoạn trống chưa ai giao dịch. Đoạn trống đó như nam châm, giá thường quay lại lấp. Canh lệnh chờ tại FVG theo hướng cú chạy mạnh vừa rồi.', f?('FVG '+(f.dir===1?'tăng':'giảm')+' gần nhất chưa lấp: '+fp3(f.bottom)+' – '+fp3(f.top)+'.'):'hiện không có FVG đủ lớn đang mở.');
     }
     if(/\bob\b/.test(q)||q.includes('order block')){
       const o=a.activeOB&&a.activeOB.length?a.activeOB[a.activeOB.length-1]:null;
@@ -3189,54 +3191,54 @@ function buildLocalAnswer(qRaw,s){
         const oState=(s.price>=o.bottom&&s.price<=o.top)?' — giá ĐANG trong vùng này, đây là điểm vào chất lượng cao nếu có nến xác nhận.':' — giá chưa chạm, khi hồi về vùng này mới xét vào lệnh.';
         oEx='OB đang hoạt động gần nhất: '+oDirTxt+' '+fp3(o.bottom)+'–'+fp3(o.top)+oState;
       }
-      return concept('Order Block (SMC/ICT)','Là cây nến ngược hướng cuối cùng ngay trước một cú đi mạnh (displacement) phá cấu trúc. Giả thuyết: tổ chức đã gom lệnh ở cây nến đó nên khi giá hồi về, lực mua/bán gốc còn nằm đó đỡ giá. OB bị đóng cửa xuyên qua thì thành Mitigation Block — vai trò yếu đi nhiều, chỉ còn giá trị tham khảo.', oEx);
+      return concept('Order Block — vùng gom lệnh của tổ chức (SMC)','Nôm na: cây nến ngược hướng cuối cùng ngay trước cú giá chạy mạnh. Người ta tin tổ chức đã gom lệnh ở đó, nên khi giá quay lại đúng vùng này sẽ có lực đỡ/đẩy. Vùng bị phá xuyên qua thì hết tác dụng (gọi là Mitigation — vẽ mờ trên chart).', oEx);
     }
     if(q.includes('choch')||q.includes('mss')||q.includes('market structure shift')||q.includes('dao chieu cau truc')){
-      return concept('CHoCH / MSS — tín hiệu đảo chiều cấu trúc','BOS là phá cấu trúc theo xu hướng hiện tại (đi tiếp). CHoCH/MSS là phá cấu trúc ngược hướng: thị trường lần đầu tiên đóng cửa xuyên qua đỉnh/đáy cấu trúc đối nghịch. Đây là dấu hiệu đảo chiều đầu tiên — nhưng pro trader không mua/bán ngay tại MSS, mà chờ giá hồi lại vùng FVG/OB vừa hình thành sau cú phá đó mới vào, vì MSS mới chỉ là lời cảnh báo chứ chưa phải xác nhận đảo chiều hoàn toàn.');
+      return concept('CHoCH / MSS — dấu hiệu đầu tiên của đảo chiều','BOS = giá phá đỉnh/đáy theo xu hướng cũ (đi tiếp). CHoCH/MSS = lần đầu tiên giá phá ngược lại hướng đó — dấu hiệu sớm của đảo chiều. Đừng vào lệnh ngay tại đây; chờ giá hồi về vùng FVG/OB vừa tạo rồi mới vào.');
     }
     if(q.includes('bos')||q.includes('break of structure')||q.includes('cau truc')){
       const ev=a.events&&a.events.length?a.events[a.events.length-1]:null;
-      return concept('BOS — Break of Structure','Là khi giá tạo đỉnh cao hơn đỉnh trước (xu hướng tăng) hoặc đáy thấp hơn đáy trước (xu hướng giảm). BOS báo xu hướng ĐANG TIẾP DIỄN chứ không đảo chiều — dùng để xác nhận hướng đi chính và canh pullback theo xu hướng.', ev?('BOS/CHoCH gần nhất: '+ev.label+' tại '+fp3(ev.price)+' — cấu trúc trong hiện tại đang: '+(s.trend===1?'TĂNG (HH/HL)':s.trend===-1?'GIẢM (LH/LL)':'sideway')+'.'):'chưa có BOS nào đủ lớn gần đây.');
+      return concept('BOS — giá phá đỉnh/đáy, xu hướng đi tiếp','Nôm na: đỉnh sau cao hơn đỉnh trước = xu hướng tăng vẫn còn; đáy sau thấp hơn đáy trước = vẫn giảm. BOS dùng để xác nhận hướng chính, rồi canh giá hồi về vùng hỗ trợ để vào theo xu hướng — không phải tín hiệu đảo chiều.', ev?('Lần phá cấu trúc gần nhất: '+ev.label+' tại '+fp3(ev.price)+' — hướng trong hiện tại: '+(s.trend===1?'tăng':s.trend===-1?'giảm':'đi ngang')+'.'):'chưa có cú phá cấu trúc nào đủ lớn gần đây.');
     }
     if(q.includes('mitigation')||q.includes('breaker')){
-      return concept('Mitigation Block & Breaker Block','Khi một Order Block bị giá đóng cửa xuyên qua, nó không còn là vùng vào nữa mà thành Mitigation — giá có xu hướng quay lại kiểm tra vùng này rồi đi tiếp xu hướng mới, vai trò tương tự kháng cự/hỗ trợ đã bị phá. Breaker là OB bị phá rồi đóng vai trò ngược lại ở lần retest. Bài học: đừng nhầm OB đã chết với OB còn sống — trên chart, Mitigation được vẽ mờ xám để phân biệt.');
+      return concept('Mitigation / Breaker — vùng đã bị phá, hết còn là điểm vào','Một câu là đủ: OB bị giá đóng cửa đâm xuyên qua rồi thì vùng đó không còn đáng tin để vào lệnh nữa, chỉ còn đóng vai trò kháng cự/hỗ trợ cũ. Trên chart nó được vẽ mờ xám để mày không nhầm với OB còn sống.');
     }
     if(q.includes('sweep')||q.includes('quet thanh khoan')||q.includes('turtle soup')||q.includes('judas')||q.includes('stop hunt')||q.includes('raid')){
-      return concept('Liquidity Sweep — cú quét thanh khoản','Giá cố tình đâm qua đỉnh/đáy cũ (nơi đám đông đặt stop-loss và lệnh breakout) rồi đóng ngược trở lại trong biên. Đó là bẫy thanh khoản: lấy được lệnh dừng lỗ xong, cá mập mới đánh thật theo hướng ngược lại. Điều kiện vàng: quét xong phải có MSS/displacement xác nhận, quét mà đóng cửa luôn qua vùng thì không phải sweep mà là phá vỡ thật.', s.a.lastSweep?('Cú quét đạt chuẩn gần nhất: '+(s.a.lastSweep.dir===1?'quét SSL (đáy) rồi bật lên':'quét BSL (đỉnh) rồi đảo xuống')+' tại '+fp3(s.a.lastSweep.price)+', cách đây '+(state.candles.length-1-s.a.lastSweep.i)+' nến.'):'hiện chưa có cú quét nào đủ sâu qua bộ lọc gần đây.');
+      return concept('Quét thanh khoản (sweep) — bẫy giá','Nôm na: giá đâm qua đỉnh/đáy cũ một nhịp rồi quay đầu — kiểu "giả vờ phá vỡ" để quét lệnh dừng lỗ của đám đông, xong mới đánh thật ngược lại. Gặp quét xong phải có nến xác nhận đảo chiều mới tin; quét mà đóng cửa luôn phía ngoài vùng thì đó là phá vỡ thật, không phải bẫy.', s.a.lastSweep?('Cú quét gần nhất: '+(s.a.lastSweep.dir===1?'quét đáy rồi bật lên':'quét đỉnh rồi đảo xuống')+' tại '+fp3(s.a.lastSweep.price)+', cách đây '+(state.candles.length-1-s.a.lastSweep.i)+' nến.'):'hiện chưa có cú quét nào đủ sâu gần đây.');
     }
     if(q.includes('killzone')||q.includes('phien')||q.includes('gio vang')||q.includes('london')||q.includes('new york')||q.includes('ny am')){
-      return concept('Killzone — khung giờ vàng của ICT','Thị trường không đi đều chất lượng 24h. Theo ICT, các chuyển động có chủ đích và đáng tin nhất tập trung ở: London 14:00–17:00 giờ VN (thường quét biên độ Asia rồi đi thật) và New York AM 19:30–22:00 (MSS + displacement mạnh nhất ngày). Vào lệnh ngoài Killzone vẫn được nhưng tỉ lệ nhiễu cao hơn hẳn — pro trader canh giờ như canh vùng giá.', s.kz?('Lúc này đang trong: '+s.kz.name+' ('+s.kz.hours+') — cửa sổ hành động đang mở.'):'lúc này đang ngoài Killzone — cân nhắc chờ phiên London/NY thay vì cố vào lệnh trong giờ yếu.');
+      return concept('Killzone — giờ vàng để giao dịch','Thị trường đi "đúng bài" nhất vào hai khung giờ: London 14:00–17:00 và New York 19:30–22:00 (giờ VN). Ngoài giờ đó vẫn đánh được nhưng nhiễu nhiều hơn, tín hiệu giả nhiều hơn. Coi giờ giấc như một phần của điểm vào.', s.kz?('Bây giờ đang trong: '+s.kz.name+' ('+s.kz.hours+') — đang giờ vàng.'):'bây giờ ngoài giờ vàng — cân nhắc chờ phiên London/NY.');
     }
     if(q.includes('wyckoff')||q.includes('amd')||q.includes('po3')||q.includes('spring')||q.includes('upthrust')){
-      return concept('AMD / Wyckoff — ba giai đoạn của một con sóng','ICT gọi là Accumulation → Manipulation → Distribution; Wyckoff gọi tương đương là tích lũy → thao túng (spring/upthrust quét biên) → phân phối (đi thật theo hướng có tiền lớn). Bert: đừng mua khi giá mới chỉ ở GIAI ĐOẠN 1-2 và chưa có cú quét + xác nhận — điểm vào ngon nhất nằm ngay sau cú thao túng quét biên, khi đám đông vừa bị hất khỏi vị thế.', a.lastSweep?('Hiện tại hệ thống đọc pha đang là: vừa có cú quét '+(a.lastSweep.dir===1?'SSL (spring)':'BSL (upthrust)')+' — tức đang ở ranh giới Manipulation → Distribution nếu xuất hiện nến xác nhận cùng chiều.'):'hiện chưa có cú quét đủ chuẩn để kết luận bước chuyển pha.');
+      return concept('Ba pha của sóng: gom hàng → quét bẫy → đi thật','Nói nôm na: giá đi gom hàng trong một biên, rồi quét ra ngoài biên để hất đám đông ra (pha bẫy), sau đó mới đi thật theo hướng có tiền lớn. Điểm vào tốt nhất nằm ngay sau cú quét bẫy + có nến xác nhận đảo chiều — đừng mua bán khi giá mới chỉ đang gom hàng mà chưa quét.', a.lastSweep?('Hiện tại vừa có cú quét '+(a.lastSweep.dir===1?'đáy':'đỉnh')+' — đang ở ranh giới pha bẫy sang pha đi thật nếu có nến xác nhận.'):'hiện chưa có cú quét đủ chuẩn để biết đang ở pha nào.');
     }
     if(q.includes('vwap')){
-      return concept('VWAP — giá trị chấp nhận của tổ chức','VWAP là giá trung bình có trọng số khối lượng — mức giá mà thị trường "chấp nhận" trong phiên. Giá trên VWAP: bên mua đang trả giá cao hơn mức chấp nhận (ưu thế mua ngắn hạn); giá dưới VWAP: ngược lại. Tổ chức dùng VWAP làm thước đo thực thi lệnh nên nó đóng vai trò hỗ trợ/kháng cự động rất thực dụng, khác hẳn đường MA vẽ cho vui.', 'VWAP 50 nến hiện tại: '+fp3(s.proMetrics?s.proMetrics.vwap:null)+' — giá đang '+(s.proMetrics&&s.proMetrics.vwap?(s.price>=s.proMetrics.vwap?'TRÊN VWAP (ưu thế mua ngắn hạn).':'DƯỚI VWAP (ưu thế bán ngắn hạn).'):'chưa xác định được.'));
+      return concept('VWAP — giá mua bán trung bình của phiên','Nói đơn giản: VWAP là giá trung bình mà thị trường đang chấp nhận mua bán. Giá nằm trên VWAP = bên mua đang chiếm thế chủ động ngắn hạn; nằm dưới = bên bán chủ động. Nó hay đóng vai trò hỗ trợ/kháng cự động.', 'VWAP 50 nến: '+fp3(s.proMetrics?s.proMetrics.vwap:null)+' — giá đang '+(s.proMetrics&&s.proMetrics.vwap?(s.price>=s.proMetrics.vwap?'ở TRÊN VWAP (ngắn hạn nghiêng mua).':'ở DƯỚI VWAP (ngắn hạn nghiêng bán).'):'chưa xác định được.'));
     }
     if(q.includes('volume profile')||q.includes('poc')||q.includes('vah')||q.includes('val')){
       const pm=s.proMetrics||{};
-      return concept('Volume Profile — POC / VAH / VAL','Histogram khối lượng theo mức giá: POC là mức giá được giao dịch nhiều nhất (nam châm giá mạnh nhất), VAH/VAL là hai biên của vùng giá trị chứa 70% khối lượng. Giá rời khỏi vùng giá trị mà không được chấp nhận lâu thì thường bị hút về POC; đi qua VAH/VAL kèm khối lượng mới là lúc xu hướng thật sự mở ra.', 'POC hiện tại: '+fp3(pm.poc)+' · Vùng giá trị: VAL '+fp3(pm.val)+' – VAH '+fp3(pm.vah)+' · giá đang '+(pm.poc?(s.price>=pm.poc?'trên POC':'dưới POC'):'chưa xác định')+'.');
+      return concept('Volume Profile — giá nào được giao dịch nhiều nhất','Ý tưởng một câu: tiền thật tập trung ở mức giá nào thì giá hay bị hút về lại mức đó (POC — điểm giao dịch sôi nhất). Hai biên quanh nó (VAH/VAL) là vùng giá "được chấp nhận" — phá qua biên kèm khối lượng lớn mới là lúc xu hướng thật mở ra.', 'POC: '+fp3(pm.poc)+' · Vùng giá trị: '+fp3(pm.val)+' – '+fp3(pm.vah)+' · giá đang '+(pm.poc?(s.price>=pm.poc?'trên POC':'dưới POC'):'chưa xác định')+'.');
     }
     if(q.includes('displacement')){
-      return concept('Displacement — cú đi dứt khoát của tiền lớn','Là chuỗi nến thân lớn liên tiếp phá qua cấu trúc/FVG với biên độ bất thường. Không có displacement thì OB/FVG rất dễ chỉ là nhiễu; có displacement thì vùng gốc của nó mới đáng tin để canh pullback. Đây là một trong ba thành phần của ICT Entry Model: Sweep → Displacement/MSS → hồi vào FVG.', null);
+      return concept('Displacement — cú chạy mạnh dứt khoát','Nôm na: mấy cây nến thân to chạy một mạch phá qua vùng giá. Có cú chạy mạnh như vậy thì vùng gốc của nó (OB/FVG) mới đáng tin để canh giá hồi lại mà vào. Không có cú chạy mạnh thì vùng nào vẽ lên cũng chỉ là nhiễu.', null);
     }
     if(q.includes('engulfing')||q.includes('nhan chim')||q.includes('pin bar')){
-      return concept('Engulfing & Pin Bar — nến xác nhận (chỉ có giá trị tại vùng)','Mẫu nến đảo chiều chỉ đáng tin khi nó xuất hiện đúng chỗ: tại OB/FVG/biên thanh khoản sau một cú quét. Cùng một cây Engulfing ở giữa vùng giữa biên độ thì gần như không có ý nghĩa — thị trường đầy những cây nến đẹp ở nơi vô nghĩa. Trên trang này mẫu nến phải đủ lớn so với ATR và hệ thống chỉ cộng điểm khi nó xác nhận tại vùng.', a.pattern?('Mẫu nến gần nhất hệ thống ghi nhận: '+a.pattern.name+' — '+(a.pattern.dir===s.bias||s.bias==='neutral'?'cùng chiều bias hiện tại.':'ngược bias hiện tại, cẩn trọng.')):'hiện chưa có mẫu nến đủ chuẩn gần đây.');
+      return concept('Nến xác nhận (Engulfing / Pin Bar)','Một câu là đủ: nến đẹp chỉ có giá trị khi nó xuất hiện đúng chỗ — tại vùng OB/FVG hoặc ngay sau cú quét thanh khoản. Cùng cây nến đó mà xuất hiện giữa biên độ thì bỏ qua. Trang này chỉ tính điểm mẫu nến đủ lớn và đúng vùng.', a.pattern?('Mẫu nến gần nhất: '+a.pattern.name+' — '+(a.pattern.dir===s.bias||s.bias==='neutral'?'cùng chiều hướng hiện tại.':'ngược hướng hiện tại, cẩn trọng.')):'hiện chưa có mẫu nến đủ chuẩn gần đây.');
     }
     if(q.includes('inducement')){
-      return concept('Inducement — bẫy cấu trúc trong','Là nhịp phá vỡ giả cấu trúc nhỏ (internal) để dụ đám đông vào lệnh sớm, ngay trước khi thị trường quét thanh khoản thật rồi đi ngược lại. Bài học xương máu: đừng vào lệnh chỉ vì cấu trúc nhỏ vừa phá — hãy chờ giá quét tới hồ thanh khoản thật của khung lớn rồi mới xét điểm vào.');
+      return concept('Inducement — bẫy nhịp phá vỡ giả','Nôm na: giá phá qua một đỉnh/đáy nhỏ để dụ mày vào lệnh sớm, rồi quay đầu quét ngược. Bài học: đừng vào chỉ vì cấu trúc nhỏ vừa phá — chờ giá quét tới vùng thanh khoản thật của khung lớn đã rồi tính điểm vào.');
     }
     if(q.includes('noi bo')||q.includes('ben ngoai')||q.includes('internal')||q.includes('external')||q.includes('da khung')){
-      return concept('Cấu trúc trong vs cấu trúc ngoài — Internal vs External','Thị trường có hai tầng cấu trúc lồng nhau: tầng NGOÀI (khung lớn) quyết định xu hướng và mục tiêu thanh khoản; tầng TRONG (khung nhỏ) chỉ dùng để tìm điểm vào chính xác. Đánh lệnh ngược tầng ngoài chỉ vì tầng trong vừa phá vỡ là lỗi kinh điển của người mới. Trên chart này đường EXT tím chính là cấu trúc ngoài.', 'Hiện tại: khung lớn '+(s.extTrend===1?'tăng':s.extTrend===-1?'giảm':'chưa rõ')+', khung trong '+(s.trend===1?'tăng':s.trend===-1?'giảm':'sideway')+(s.pro&&s.pro.frames&&s.pro.frames.length?(' · '+s.pro.frames.map(f=>f.bar+' '+(f.trend===1?'tăng':f.trend===-1?'giảm':'đi ngang')).join(' · ')):'')+'.');
+      return concept('Khung lớn vs khung nhỏ — cái nào quyết định','Một câu là đủ: khung lớn quyết định đánh hướng nào và giá đi tới đâu; khung nhỏ chỉ để tìm điểm vào cho đẹp. Vào lệnh ngược khung lớn chỉ vì khung nhỏ vừa phá vỡ là lỗi kinh điển. Đường EXT tím trên chart là cấu trúc khung lớn.', 'Hiện tại: khung lớn '+(s.extTrend===1?'tăng':s.extTrend===-1?'giảm':'chưa rõ')+', khung nhỏ '+(s.trend===1?'tăng':s.trend===-1?'giảm':'sideway')+(s.pro&&s.pro.frames&&s.pro.frames.length?(' · '+s.pro.frames.map(f=>f.bar+' '+(f.trend===1?'tăng':f.trend===-1?'giảm':'đi ngang')).join(' · ')):'')+'.');
     }
     if(q.includes('cung cau')||q.includes('supply')||q.includes('demand')){
-      return concept('Supply / Demand — vùng cung cầu','Là vùng giá gốc của một cú bật mạnh: nơi lực mua áp đảo (demand) hoặc lực bán áp đảo (supply) đã khởi nguồn cho cú đi. Khi giá quay lại đúng vùng này với tốc độ vừa phải, nó thường đóng vai trò hỗ trợ/kháng cự mạnh. Vùng chỉ đáng tin khi cú bật có displacement đi kèm và vùng chưa bị xuyên thủng lần nào.');
+      return concept('Cung / Cầu — vùng giá bật mạnh','Nôm na: chỗ giá từng bật mạnh lên (vùng Cầu — mua mạnh) hoặc bật mạnh xuống (vùng Cung — bán mạnh). Giá quay lại đúng chỗ đó thường được đỡ/đẩy lại, miễn là vùng đó chưa bị xuyên thủng lần nào và cú bật đủ mạnh.');
     }
     if(q.includes('open interest')||/\boi\b/.test(q)){
-      return concept('Open Interest (OI) — tổng vị thế mở trên thị trường phái sinh','OI là tổng khối lượng hợp đồng đang mở (tiền thật đã vào vị thế và chưa đóng). OI tăng + giá tăng: tiền mới đang theo đuổi đà tăng. OI tăng + giá giảm: tiền mới đang vào theo đà giảm. OI giảm: vị thế đang đóng bớt, sóng đi bằng quán tính chứ không có tiền mới. OI tự nó không cho hướng — phải đọc cùng chiều giá.', L.oi+(s.d&&s.d.oiChg24!=null?(' — OI đổi '+aiPct(s.d.oiChg24,2)+'% trong 24h.'):''));
+      return concept('OI — tổng tiền đòn bẩy đang mở','OI là tổng lượng hợp đồng đòn bẩy còn đang mở. Đọc kèm giá: OI tăng + giá tăng = tiền mới đang theo đà tăng; OI tăng + giá giảm = tiền mới theo đà giảm; OI giảm = người ta đang đóng bớt vị thế. OI một mình không cho hướng.', L.oi+(s.d&&s.d.oiChg24!=null?(' — OI đổi '+aiPct(s.d.oiChg24,2)+'% trong 24h.'):''));
     }
     if(q.includes('rr la gi')||q.includes('rr')&&q.includes('gi')||q.includes('risk reward')||q.includes('ty le loi nhuan')){
-      return concept('RR — Risk/Reward ratio','RR = lãi tiềm năng ÷ rủi ro bỏ ra tính từ entry tới điểm vô hiệu hóa. RR 2R nghĩa là chấp nhận lỗ 1 phần để ăn 2 phần khi đúng. System trên trang này lọc bỏ mọi kế hoạch có RR tới thanh khoản thật dưới ngưỡng của chế độ lọc (Swing ≥2R) — vì đánh RR mỏng với tỉ lệ thắng 50% thì kỳ vọng R luôn âm hoặc quá mỏng để sống với phí+slippage.', a.plan?('Kế hoạch hiện tại: entry '+fp3(a.plan.entry)+' · SL '+fp3(a.plan.sl)+' · TP1 '+fp3(a.plan.tp1)+' · TP2 '+fp3(a.plan.tp2)+' — RR tới thanh khoản mục tiêu đã qua bộ lọc.'):'hiện chưa có kế hoạch đạt chuẩn RR nên hệ thống không đưa ra entry.');
+      return concept('RR — lãi so với rủi ro','Một câu: nếu sai mày mất 1 phần, đúng mày ăn được mấy phần. RR 2R là chấp nhận mất 1 để ăn 2. Trang này tự bỏ qua mọi lệnh có RR tới vùng thanh khoản dưới ngưỡng lọc (Swing cần ≥2R) vì RR mỏng thì thắng 50% cũng chỉ hòa, trừ phí nữa là âm.', a.plan?('Kế hoạch hiện tại: entry '+fp3(a.plan.entry)+' · SL '+fp3(a.plan.sl)+' · TP1 '+fp3(a.plan.tp1)+' · TP2 '+fp3(a.plan.tp2)+'.'):'hiện chưa có kế hoạch nào đạt chuẩn RR.');
     }
   }
 
@@ -3295,7 +3297,7 @@ function buildLocalAnswer(qRaw,s){
       : '**Asia Range**\nKhông xác định được biên phiên Á trong mẫu nến hiện tại (thử khung 5m/15m/H1 với nhiều nến hơn).';
   }
   if(q.includes('premium')||q.includes('discount')||q.includes('equilibrium')||q.includes('eq')){
-    return '**Vị trí trong biên (Premium/Discount)**\n• Giá đang ở '+s.pdPct.toFixed(0)+'% biên — '+(s.pdPct<40?'DISCOUNT (vùng mua)':s.pdPct>60?'PREMIUM (vùng bán)':'EQUILIBRIUM (vùng giữa)')+'.\n• EQ (50%) tại '+fp(s.equilibrium)+' USDT · Swing High '+fp(a.lastHigh?a.lastHigh.price:null)+' · Swing Low '+fp(a.lastLow?a.lastLow.price:null)+'.\n• Bài bản ICT: chỉ mua ở Discount, chỉ bán ở Premium.';
+    return '**Vị trí trong biên (Premium/Discount)**\n• Giá đang ở '+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'% biên — '+(s.pdPct<40?'DISCOUNT (vùng mua)':s.pdPct>60?'PREMIUM (vùng bán)':'EQUILIBRIUM (vùng giữa)')+'.\n• EQ (50%) tại '+fp(s.equilibrium)+' USDT · Swing High '+fp(a.lastHigh?a.lastHigh.price:null)+' · Swing Low '+fp(a.lastLow?a.lastLow.price:null)+'.\n• Bài bản ICT: chỉ mua ở Discount, chỉ bán ở Premium.';
   }
   if(q.includes('bias')||q.includes('xu huong')||q.includes('dinh huong')||q.includes('lenh nay')||q.includes('long hay')||q.includes('mua hay')||q.includes('chieu nao')){
     const pb=buildProAssessment(s);
@@ -3304,7 +3306,7 @@ function buildLocalAnswer(qRaw,s){
     const concl = pb.grade==='NO TRADE'
       ? '**Kết luận thẳng: ĐỨNG NGOÀI lúc này.** Điểm hội tụ có hướng chỉ '+(pb.total>=0?'+':'')+pb.total.toFixed(0)+'/100 về phía '+(pb.dir===1?'LONG':'SHORT')+' (hạng '+pb.grade+')'+(pb.conflicts.length?(' — vướng: '+pb.conflicts.join('; ')):'')+'. Chưa có setup đạt chuẩn để xuống tiền.'
       : '**Kết luận thẳng: hướng ưu tiên là '+(pb.dir===1?'LONG':'SHORT')+' (hạng '+pb.grade+', điểm hội tụ '+(pb.total>=0?'+':'')+pb.total.toFixed(0)+'/100)** — '+(pb.action.startsWith('CHỜ')?'nhưng phải chờ trigger xác nhận tại vùng, không vào ngay ở giá hiện tại.':'đã đủ chuẩn để chuẩn bị vào lệnh khi giá tới vùng vào.')+(pb.conflicts.length?(' Vẫn còn vấn đề phải tôn trọng: '+pb.conflicts.join('; ')):'');
-    return '**Bias hiện tại: '+s.biasTxt+'** (điểm gốc '+s.score.toFixed(1)+' trên thang ±8.5, độ đồng thuận '+s.conf+'/100, giá '+fp(s.price)+' — '+s.pdPct.toFixed(0)+'% biên '+(s.pdPct<40?'(Discount)':s.pdPct>60?'(Premium)':'(Equilibrium)')+')\n\n'
+    return '**Bias hiện tại: '+s.biasTxt+'** (điểm gốc '+s.score.toFixed(1)+' trên thang ±8.5, độ đồng thuận '+s.conf+'/100, giá '+fp(s.price)+' — '+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'% biên '+(s.pdPct<40?'(Discount)':s.pdPct>60?'(Premium)':'(Equilibrium)')+')\n\n'
       +'**Vì sao ra con số điểm gốc này — từng yếu tố cộng/trừ:**\n'+reasonsTxt+'\n'
       +'• Tổng: '+(s.score>=0?'+':'')+s.score.toFixed(1)+' → '+(s.bias==='long'?'đạt ngưỡng LONG (≥ +1.6)':s.bias==='short'?'đạt ngưỡng SHORT (≤ −1.6)':'chưa đạt ngưỡng vào lệnh ±1.6 nên hệ thống ghi là CHỜ ĐỢI')+'.\n\n'
       +'**Bộ não pro chấm lại đa khung & hội tụ:**\n'+dimsTxt+'\n'
@@ -3320,7 +3322,7 @@ function buildLocalAnswer(qRaw,s){
     return '**Về hướng SHORT:** bias hiện tại là '+s.biasTxt+' (điểm '+s.score.toFixed(1)+'). SHORT chỉ đạt chuẩn khi giá ở Premium và hồi về Bearish OB/FVG kèm nến xác nhận. Mục tiêu thanh khoản phía dưới: '+fp(a.lastLow?a.lastLow.price:null)+'.\n'+aiScenarioSection(s);
   }
   return '**Tóm tắt nhanh '+state.sym+' · '+TF_OKX[state.tf]+'**\n'
-    +'• Bias '+s.biasTxt+' (điểm '+s.score.toFixed(1)+') · Giá '+fp(s.price)+' · ở '+s.pdPct.toFixed(0)+'% biên.\n'
+    +'• Bias '+s.biasTxt+' (điểm '+s.score.toFixed(1)+') · Giá '+fp(s.price)+' · ở '+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'% biên.\n'
     +'• '+L.funding+'\n• '+L.oi+'\n• '+L.ls+'\n'
     +'• Mục tiêu thanh khoản: '+s.dolLabel+' '+fp(s.dolPrice)+'.\n'
     +'Hỏi rõ hơn nhé — ví dụ: "kịch bản chính là gì", "funding rủi ro gì", "điểm vào SL TP ở đâu", "thanh khoản quanh giá thế nào". Hoặc bấm **🔮 Phân tích ngay & đề xuất kịch bản** để mình làm báo cáo đầy đủ.';
@@ -3331,7 +3333,7 @@ function aiContextText(s){
     'Snapshot thị trường tại thời điểm phân tích:',
     '- Cặp: '+state.sym+' (OKX Spot, phái sinh: '+state.sym+'-SWAP), khung '+TF_OKX[state.tf]+', giá '+fmt(s.price,dec())+' USDT lúc '+s.timeStr+' VN.',
     '- Bias hệ thống PA/ICT/SMC: '+s.biasTxt+' (điểm '+s.score.toFixed(1)+', độ đồng thuận '+s.conf+'/100). Cấu trúc khung lớn: '+(s.extTrend===1?'tăng':s.extTrend===-1?'giảm':'chưa rõ')+', cấu trúc trong: '+(s.trend===1?'tăng':s.trend===-1?'giảm':'sideway')+'.',
-    '- Vị thế biên: '+s.pdPct.toFixed(0)+'% (Premium/Discount), EQ '+fmt(s.equilibrium,dec())+'.',
+    '- Vị thế biên: '+Math.max(0,Math.min(100,s.pdPct)).toFixed(0)+'% (Premium/Discount), EQ '+fmt(s.equilibrium,dec())+'.',
     '- Draw on Liquidity: '+s.dolLabel+' '+fmt(s.dolPrice||0,dec())+'. Asia Range: '+(s.asia? fmt(s.asia.low,dec())+'-'+fmt(s.asia.high,dec()):'không xác định')+'.',
     '- Hồ thanh khoản nóng: '+s.hotPools.map(p=>p.label+' '+fmt(p.price,dec())+' nóng '+Math.round(p.intensity*100)+'%').join('; ')+'.',
     '- Phái sinh: '+L.funding+'; '+L.oi+'; '+L.ls+'; '+L.taker+'; '+L.book+'; '+L.liq+'.',
