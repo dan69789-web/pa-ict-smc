@@ -695,6 +695,14 @@
     <button class="ai-close" id="aiCloseBtn" title="Đóng">✕</button>
   </div>
   <div id="aiMsgs"></div>
+  <div style="padding:10px 13px 0">
+    <label for="aiProvider" style="color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:700">Bộ não AI đang dùng</label>
+    <select id="aiProvider" class="scen" style="width:100%;margin-top:5px">
+      <option value="pollinations" selected>AI 2 · GPT qua Pollinations (miễn phí, không cần key)</option>
+      <option value="local">Bộ máy Pro Trader nội bộ của trang (nhanh, không mạng)</option>
+      <option value="apikey">API AI của mày (nhập key ở mục cài đặt bên dưới)</option>
+    </select>
+  </div>
   <div class="ai-chips">
     <button class="ai-chip" data-q="Bias hiện tại là gì">Bias hiện tại?</button>
     <button class="ai-chip" data-q="Kịch bản chính là gì?">Kịch bản chính?</button>
@@ -716,7 +724,7 @@
     <p>Thứ bậc suy luận: **Đa khung (1D/4H quyết định bias)** → **thanh khoản &amp; vị trí Premium/Discount** → **trigger LTF (sweep/MSS/displacement/mẫu nến)** → **vùng OB/FVG/S-D** → **phái sinh (funding/OI/LS/taker/thanh lý)** → **killzone, VWAP, Volume Profile, regime ATR**. Kết hợp PA (HH/HL/BOS/CHoCH), ICT (AMD, FVG, OB, Killzone, Draw on Liquidity), SMC (nội bộ/ngoài, mitigation), Wyckoff (spring/upthrust), Auction/VWAP, và kỷ luật RR tới thanh khoản thật. Thiếu hội tụ thì kết luận là ĐỨNG NGOÀI.</p>
   </details>
   <details class="ai-settings">
-    <summary>⚙ Kết nối AI thật bằng API key (tùy chọn, không bắt buộc)</summary>
+    <summary>Kết nối API key riêng (tùy chọn, không bắt buộc)</summary>
     <label>OpenAI-compatible API Key</label>
     <input id="aiKey" type="password" placeholder="sk-… (lưu) chỉ trong trình duyệt của mày">
     <label>Endpoint</label>
@@ -3344,6 +3352,42 @@ function aiContextText(s){
     '- Chế độ lọc tín hiệu: '+state.filterMode+'.'
   ].join('\n');
 }
+/* ---------- AI thứ 2: GPT qua Pollinations (miễn phí, không cần API key) ---------- */
+function getAiProvider(){
+  const el=document.getElementById('aiProvider');
+  return el? el.value : 'pollinations';
+}
+async function callPollinations(userPrompt,s){
+  const ctrl=new AbortController();
+  const to=setTimeout(()=>ctrl.abort(),60000);
+  try{
+    const res=await fetch('https://text.pollinations.ai/openai',{
+      method:'POST', signal:ctrl.signal,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'openai',temperature:0.4,messages:[
+        {role:'system',content:'Bạn là AI Analyst chuyên Price Action, ICT và SMC cho thị trường crypto trên OKX. Hãy trả lời bằng tiếng Việt, có cấu trúc rõ ràng, dựa trên snapshot dữ liệu được cung cấp (không bịa thêm số liệu ngoài snapshot). Luôn nêu kịch bản chính, kịch bản ngược, điều kiện kích hoạt, entry/SL/TP nếu có, điểm vô hiệu hóa và rủi ro. Đây là phân tích giáo dục, không phải khuyến nghị tài chính, không hứa lợi nhuận.\n\n'+aiContextText(s)+'\n\n'+PRO_BRAIN_TEXT},
+        ...aiHistory.slice(-8),
+        {role:'user',content:userPrompt}
+      ]})
+    });
+    const j=await res.json().catch(()=>null);
+    if(!res.ok) throw new Error('Pollinations HTTP '+res.status+((j&&j.error)?': '+JSON.stringify(j.error).slice(0,160):''));
+    const txt=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    if(!txt) throw new Error('Pollinations không trả nội dung');
+    return String(txt).trim();
+  }finally{ clearTimeout(to); }
+}
+async function aiGenerate(userPrompt,s){
+  const prov=getAiProvider();
+  if(prov==='pollinations') return await callPollinations(userPrompt,s);
+  if(prov==='apikey'){
+    const key=($('aiKey').value||'').trim();
+    if(!key) return null;
+    return await callAi(userPrompt,s);
+  }
+  return null; // local: để caller dùng bộ máy nội bộ
+}
+
 async function callAi(userPrompt,s){
   const ep=($('aiEndpoint').value||'').trim()||'https://api.openai.com/v1/chat/completions';
   const model=($('aiModel').value||'').trim()||'gpt-4o-mini';
@@ -3423,12 +3467,10 @@ async function runAiAnalysis(){
   addAiMsg('user','Phân tích thị trường ngay và đề xuất kịch bản');
   aiHistory.push({role:'user',content:'Phân tích thị trường ngay và đề xuất kịch bản'});
   setAiBusy(true);
-  let text;
-  const key=($('aiKey').value||'').trim();
-  if(key){
-    try{ text=await callAi('Hãy phân tích thị trường tại thời điểm này theo Price Action/ICT/SMC và dữ liệu phái sinh trong snapshot. Đề xuất kịch bản chính, kịch bản ngược, điều kiện kích hoạt, entry/SL/TP nếu đạt chuẩn, điểm vô hiệu hóa và rủi ro chính. Văn phong gọn, có cấu trúc.',s); }
-    catch(e){ text=buildProReport(s)+'\n\nLưu ý (AI API lỗi: '+e.message+' — mình đã dùng bộ máy nội bộ thay thế.)'; }
-  } else text=buildProReport(s);
+  let text=null, aiErr='';
+  try{ text=await aiGenerate('Hãy phân tích thị trường tại thời điểm này theo Price Action/ICT/SMC và dữ liệu phái sinh trong snapshot. Đề xuất kịch bản chính, kịch bản ngược, điều kiện kích hoạt, entry/SL/TP nếu đạt chuẩn, điểm vô hiệu hóa và rủi ro chính. Văn phong gọn, có cấu trúc.',s); }
+  catch(e){ aiErr=e.message; }
+  if(!text) text=buildProReport(s)+(aiErr?'\n\nLưu ý (AI thứ hai/API lỗi: '+aiErr+' — mình đã dùng bộ máy nội bộ thay thế.)':'');
   await streamAiBot(text);
   aiHistory.push({role:'assistant',content:text});
   setAiBusy(false);
@@ -3448,11 +3490,10 @@ async function sendAiQuestion(qText){
   let text;
   if(!s) text='Mình chưa tải xong dữ liệu OKX — đợi vài giây rồi hỏi lại nhé.';
   else{
-    const key=($('aiKey').value||'').trim();
-    if(key){
-      try{ text=await callAi(q,s); }
-      catch(e){ text=buildLocalAnswer(q,s)+'\n\nLưu ý (AI API lỗi: '+e.message+' — đã trả lời bằng bộ máy nội bộ.)'; }
-    } else text=buildLocalAnswer(q,s);
+    let aiErr='';
+    try{ text=await aiGenerate(q,s); }
+    catch(e){ aiErr=e.message; }
+    if(!text) text=buildLocalAnswer(q,s)+(aiErr?'\n\nLưu ý (AI thứ hai/API lỗi: '+aiErr+' — đã trả lời bằng bộ máy nội bộ.)':'');
   }
   await streamAiBot(text);
   aiHistory.push({role:'assistant',content:text});
@@ -3460,8 +3501,11 @@ async function sendAiQuestion(qText){
 }
 function updateAiModeBadge(){
   const b=$('aiModeBadge'); if(!b) return;
+  const prov=getAiProvider();
   const key=($('aiKey').value||'').trim();
-  if(key){ b.textContent='AI API: '+($('aiModel').value||'gpt-4o-mini'); b.className='badge b-green'; }
+  if(prov==='pollinations'){ b.textContent='AI 2 · GPT (Pollinations) — miễn phí'; b.className='badge b-green'; }
+  else if(prov==='apikey'&&key){ b.textContent='AI API: '+($('aiModel').value||'gpt-4o-mini'); b.className='badge b-green'; }
+  else if(prov==='apikey'){ b.textContent='Chưa nhập API key — đang dùng bộ máy nội bộ'; b.className='badge b-amber'; }
   else { b.textContent='Bộ máy nội bộ (offline)'; b.className='badge b-gray'; }
 }
 function bindAiChat(){
@@ -3476,6 +3520,13 @@ function bindAiChat(){
       toast($('aiKey').value.trim()?'Đã lưu cấu hình AI API (chỉ ở máy này)':'Đã tắt AI API — dùng bộ máy nội bộ');
     });
   });
+  const savedProv=LS.get('paict_ai_provider');
+  if(savedProv&&['local','pollinations','apikey'].includes(savedProv)) $('aiProvider').value=savedProv;
+  $('aiProvider').addEventListener('change',e=>{
+    LS.set('paict_ai_provider',e.target.value);
+    updateAiModeBadge();
+    toast(e.target.value==='pollinations'?'AI 2 (GPT/Pollinations) đang bật — miễn phí, không cần key':e.target.value==='apikey'?'Chế độ API key của mày — nhập key ở mục cài đặt bên dưới':'Bộ máy nội bộ của trang đang bật');
+  });
   updateAiModeBadge();
   $('aiFloatBtn').addEventListener('click',openAiPanel);
   $('aiCloseBtn').addEventListener('click',closeAiPanel);
@@ -3484,7 +3535,7 @@ function bindAiChat(){
   $('aiSendBtn').addEventListener('click',()=>sendAiQuestion());
   $('aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendAiQuestion(); });
   document.querySelectorAll('.ai-chip').forEach(ch=>ch.addEventListener('click',()=>sendAiQuestion(ch.dataset.q)));
-  addAiMsg('bot','Chào mày. Mình là trợ lý giao dịch của trang — không chỉ kết luận LONG/SHORT đâu, mình còn:\n• Phân tích thị trường & đề xuất kịch bản khi mày bấm **Phân tích ngay**\n• Giải thích lý thuyết PA/ICT/SMC/Wyckoff bằng ví dụ ngay trên chart hiện tại\n• Review lệnh mày dán vào (vd: "review lệnh long BTC entry 48000 sl 47500 tp 49000")\n• Tính khối lượng theo vốn & % rủi ro\n• So sánh coin nào đang đẹp nhất từ Screener\n• Đánh giá hôm nay có thuận lợi để trade không\n\nThử hỏi một câu bất kỳ, hoặc bấm nút bên dưới để mình làm báo cáo pro đầy đủ.');
+  addAiMsg('bot','Chào mày. Mình là trợ lý giao dịch của trang — không chỉ kết luận LONG/SHORT đâu, mình còn:\n• Phân tích thị trường & đề xuất kịch bản khi mày bấm **Phân tích ngay**\n• Giải thích lý thuyết PA/ICT/SMC/Wyckoff bằng ví dụ ngay trên chart hiện tại\n• Review lệnh mày dán vào (vd: "review lệnh long BTC entry 48000 sl 47500 tp 49000")\n• Tính khối lượng theo vốn & % rủi ro\n• So sánh coin nào đang đẹp nhất từ Screener\n• Đánh giá hôm nay có thuận lợi để trade không\n\nCon AI thứ hai (GPT qua Pollinations — miễn phí, không cần key) đã được bật làm bộ não mặc định: bấm **Phân tích ngay** là nó phân tích snapshot thị trường lúc này và đề xuất kịch bản; hỏi tiếp ở ô dưới để chat. Lỗi kết nối thì mình tự quay về bộ máy nội bộ, không bị kẹt.');
   updateAiCtxLabel();
 }
 
