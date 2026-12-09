@@ -1168,6 +1168,37 @@ function analyze(c){
     }
   }
 
+  /* --- OTE Entry (ICT): vùng hồi Fibonacci 61.8–78.6% của cú chạy phá cấu trúc gần nhất --- */
+  let oteZone=null;
+  {
+    const ev=[...events].reverse().find(e=>(e.breakDist||0)>=0.3*atrEarly)||events[events.length-1];
+    if(ev){
+      const w0=Math.max(0,ev.i-70);
+      if(ev.dir===1){
+        let loIdx=w0; for(let j=w0;j<=ev.i;j++) if(c[j].l<c[loIdx].l) loIdx=j;
+        const legLow=c[loIdx].l, legHigh=Math.max(ev.price,c[ev.i].h);
+        if(legHigh>legLow) oteZone={dir:1,top:legHigh-0.618*(legHigh-legLow),bottom:legHigh-0.786*(legHigh-legLow),legHigh,legLow,i:ev.i};
+      }else{
+        let hiIdx=w0; for(let j=w0;j<=ev.i;j++) if(c[j].h>c[hiIdx].h) hiIdx=j;
+        const legHigh=c[hiIdx].h, legLow=Math.min(ev.price,c[ev.i].l);
+        if(legHigh>legLow) oteZone={dir:-1,bottom:legLow+0.618*(legHigh-legLow),top:legLow+0.786*(legHigh-legLow),legHigh,legLow,i:ev.i};
+      }
+    }
+  }
+  /* --- Judas Swing: quét biên Asia trong Killzone rồi đảo chiều (theo Duy Nến/ICT) --- */
+  let judas=null;
+  if(asiaRange&&recentSweeps.length){
+    const sw=recentSweeps[recentSweeps.length-1];
+    const tt=c[sw.i]&&c[sw.i].t;
+    if(tt){
+      const dvn=new Date(tt+7*3600000);
+      const hf=dvn.getUTCHours()+dvn.getUTCMinutes()/60;
+      const inKz=(hf>=14&&hf<17)||(hf>=19.5&&hf<22)||(hf>=23.5||hf<1);
+      const sweptAsia=(sw.dir===-1&&Math.abs(sw.price-asiaRange.high)<atrEarly*0.25)||(sw.dir===1&&Math.abs(sw.price-asiaRange.low)<atrEarly*0.25);
+      if(inKz&&sweptAsia) judas={i:sw.i,dir:sw.dir,price:sw.price};
+    }
+  }
+
   /* --- Hồ thanh khoản cho Heatmap (mô hình hoá từ BSL/SSL, EQH/EQL, Asia Range, mốc tròn) ---
      Cường độ nóng hơn khi pool càng gần giá hiện tại — nơi đòn bẩy & stop-loss dễ bị kích hoạt. */
   const liqPools=[];
@@ -1298,7 +1329,7 @@ function analyze(c){
           fvgs,activeFVG,obs,activeOB,sds,activeSD,
           lastHigh,lastLow,prevHigh,prevLow,eqh,eql,sweeps:recentSweeps,lastSweep,
           rangeHigh,rangeLow,pdPct,equilibrium,pattern,score,bias,biasTxt,conf,reasons,
-          plan,planFilteredReason,filterMode:state.filterMode,liqPools,checklist,atr,ema20,ema50};
+          plan,planFilteredReason,filterMode:state.filterMode,liqPools,oteZone,judas,checklist,atr,ema20,ema50};
 }
 
 function ema(c,p){
@@ -1421,6 +1452,22 @@ function drawChart(){
         ctx.font='11px Segoe UI';
       }
     });
+  }
+
+  /* --- OTE Entry (ICT): vùng hồi 61.8–78.6% của cú chạy gần nhất --- */
+  if(state.layers.fvg && a.oteZone){
+    const oz=a.oteZone;
+    if(oz.i<c.length){
+      const ozx=x(oz.i), ozTop=y(oz.top), ozBot=y(oz.bottom);
+      ctx.fillStyle='rgba(47,111,237,.13)';
+      ctx.fillRect(ozx,ozTop,Math.max(P.r-ozx,0),Math.max(ozBot-ozTop,2));
+      ctx.strokeStyle='rgba(122,165,255,.7)';ctx.setLineDash([5,3]);
+      ctx.strokeRect(ozx,ozTop,Math.max(P.r-ozx,0),Math.max(ozBot-ozTop,2));ctx.setLineDash([]);
+      if(oz.i>vs-5){
+        ctx.fillStyle='#7AA5FF';ctx.font='bold 9.5px Segoe UI';ctx.textAlign='left';
+        ctx.fillText('OTE 61.8–78.6%', ozx+4, (ozTop+ozBot)/2+3); ctx.font='11px Segoe UI';
+      }
+    }
   }
 
   /* --- Vùng Order Block --- */
@@ -1569,6 +1616,16 @@ function drawChart(){
     ctx.fillText(sw.dir===1?'SWEEP ↑':'SWEEP ↓', xx, yy+(sw.dir===1?36:-36));
     ctx.font='11px Segoe UI';
   });
+
+  /* --- Judas Swing marker --- */
+  if(state.layers.liq && a.judas && a.judas.i<c.length){
+    const jx=x(a.judas.i), jy=y(a.judas.price)+(a.judas.dir===1?-30:30);
+    ctx.fillStyle='#E5A23D';
+    ctx.beginPath();ctx.roundRect(jx-42,Math.max(jy-9,P.t+2),84,17,4);ctx.fill();
+    ctx.fillStyle='#141414';ctx.font='bold 9px Segoe UI';ctx.textAlign='center';
+    ctx.fillText('JUDAS SWING', jx, Math.max(jy-9,P.t+2)+12);
+    ctx.font='11px Segoe UI';ctx.textAlign='left';
+  }
 
   /* --- Mẫu nến Price Action (ENG/PIN) --- */
   if(state.layers.bos && a.patterns){
@@ -1830,6 +1887,7 @@ function updatePanels(){
   a.sweeps.forEach(sw=>feedItems.push({i:sw.i,ic:'◎',title:(sw.dir===1?'Quét SSL (đáy) — bật lên ↑':'Quét BSL (đỉnh) — đảo xuống ↓')+' tại '+fmt(sw.price,dec()),
     sub:'Lấy thanh khoản rồi đóng ngược nến — bẫy breakout',price:sw.price}));
   if(a.pattern) feedItems.push({i:a.pattern.i,ic:'◆',title:a.pattern.name,sub:'Mẫu nến xác nhận lực nến tại vùng giá',price:candleAt(a.pattern.i)});
+  if(a.judas) feedItems.push({i:a.judas.i,ic:'◎',title:'Judas Swing '+(a.judas.dir===1?'(quét đáy phiên Á rồi bật lên)':'(quét đỉnh phiên Á rồi đảo xuống)'),sub:'Cú phá giả trong Killzone nhằm hất đám đông khỏi vị thế',price:a.judas.price});
   feedItems.sort((x,y)=>y.i-x.i);
   $('feed').innerHTML = feedItems.length? feedItems.map(f=>
     '<div class="feed-item"><div class="feed-ic">'+f.ic+'</div><div><b>'+f.title+'</b><small>'+f.sub+'</small></div><div class="pr">cách đây<br>'+(state.candles.length-1-f.i)+' nến</div></div>'
@@ -2864,6 +2922,7 @@ function buildProAssessment(s){
     a.activeOB.filter(o=>o.dir===dir).forEach(o=>cand.push({label:dir===1?'Bullish OB':'Bearish OB',mid:(o.top+o.bottom)/2,top:o.top,bottom:o.bottom,i:o.i}));
     a.activeFVG.filter(f=>f.dir===dir).forEach(f=>cand.push({label:dir===1?'Bullish FVG':'Bearish FVG',mid:(f.top+f.bottom)/2,top:f.top,bottom:f.bottom,i:f.i}));
     a.activeSD.filter(z=>z.dir===dir).forEach(z=>cand.push({label:z.kind,mid:(z.top+z.bottom)/2,top:z.top,bottom:z.bottom,i:z.i}));
+    if(a.oteZone&&a.oteZone.dir===dir) cand.push({label:'OTE 61.8–78.6%',mid:(a.oteZone.top+a.oteZone.bottom)/2,top:a.oteZone.top,bottom:a.oteZone.bottom,i:a.oteZone.i});
     cand.sort((x,y)=>Math.abs(x.mid-price)-Math.abs(y.mid-price));
     return cand[0]||null;
   }
@@ -3018,7 +3077,7 @@ function buildProReport(s){
     +'Câu thần chú của người đánh lâu năm: **đứng ngoài cũng là một vị thế**. Chưa đủ trigger + chưa đủ RR thì không có lệnh — kể cả khi bias đúng một nửa.\n'
     +'_(Phân tích tự động theo PA/ICT/SMC/Wyckoff/VWAP/Volume/phái sinh tại thời điểm bấm — giáo dục, không phải khuyến nghị đầu tư.)_';
 }
-const PRO_BRAIN_TEXT='HỒ SƠ PRO TRADER 30 NĂM KINH NGHIỆM — hãy suy luận đúng thứ bậc này: (1) Đa khung thời gian: khung lớn (1D/4H) quyết định BIAS, khung hiện tại quyết định cấu trúc, khung nhỏ chỉ tìm TRIGGER — lệnh luôn thuận khung lớn, không bao giờ vào lệnh ngược khung lớn vì một nến đẹp. (2) Thanh khoản trước giá: luôn hỏi giá đang đi tới hồ thanh khoản nào (BSL/SSL/EQH/EQL/Asia Range/mốc tròn), mua chỉ ở Discount, bán chỉ ở Premium, mục tiêu là thanh khoản đối nghịch chứ không phải con số TP tùy tiện; RR được tính tới thanh khoản thật gần nhất. (3) PA: HH/HL/LH/LL, BOS tiếp diễn khác CHoCH đảo chiều, displacement thân nến lớn, engulfing/pin bar chỉ có giá trị tại vùng (OB/FVG/S-D/biên), failed breakout/turtle soup. (4) ICT: Killzone, AMD (tích lũy-thao túng-phân phối), sweep thanh khoản (Judas/spring/upthrust) rồi mới MSS, FVG/IFVG, OB/mitigation/breaker, entry model kinh điển là Sweep + MSS + Displacement + hồi FVG. (5) SMC: phân biệt cấu trúc trong/ngoài, inducement, mitigation block đã giảm qua không còn là vùng vào chất lượng. (6) Wyckoff/VWAP/Volume: spring trong accumulation, upthrust trong distribution, tôn trọng POC/VAH/VAL và VWAP như vùng định giá của tổ chức. (7) Regime: thị trường trend thì đánh breakout/pullback theo xu hướng, range thì chỉ đánh hai biên và đứng giữa không giao dịch; ATR nén là lúc chờ bung, ATR mở rộng quá đà là lúc cẩn trọng đuổi giá. (8) Phái sinh OKX: funding/OI/LS/taker/liquidation/heatmap chỉ là lớp xác nhận sentiment và mức độ crowded của đòn bẩy — funding nóng ngược hướng lệnh là tín hiệu cảnh báo squeeze, không bao giờ dùng phái sinh thay thế cấu trúc giá. (9) Quản trị rủi ro: SL nằm ngoài cấu trúc kèm đệm ATR, chỉ vào khi RR tới thanh khoản >=2R cho swing, đóng một phần ở TP1 rồi dời hòa vốn, tuyệt đối không cộng lệnh thua lỗ, không giao dịch khi thiếu trigger, ghi nhận into nếu thiếu hội tụ thì ĐỨNG NGOÀI là quyết định đúng. Khi có xung đột giữa các trường phái, hãy nêu rõ xung đột và hạ hạng setup thay vì thiên vị một tín hiệu lẻ. TRÌNH BÀY ĐƠN GIẢN: câu ngắn, tiếng đời thường là chính; thuật ngữ chuyên môn (BOS, FVG, OB, MSS...) chỉ dùng khi cần và luôn kèm giải thích tiếng Việt thường trong ngoặc ngay sau đó; mở đầu bằng kết luận hành động một câu rồi mới tới lý do; tránh liệt kê dài dòng các tên mô hình ít người dùng. Ngoài kết luận giao dịch, bạn còn là trợ lý học thuật và huấn luyện viên: giải thích khái niệm bằng ví dụ trên chart hiện tại, review lệnh người dùng dán vào (điểm vào/SL/TP, RR, vị trí Premium/Discount, có hợp HTF không, sai ở đâu), lên kế hoạch cải thiện, tính khối lượng khi được cấp số liệu vốn/rủi ro, và so sánh cơ hội giữa các coin khi snapshot có dữ liệu screener. Mọi câu trả lời phải tự chứa lý do và con số, tuyệt đối không đá sang bảo người dùng tự đi xem chỗ khác.';
+const PRO_BRAIN_TEXT='HỒ SƠ PRO TRADER 30 NĂM KINH NGHIỆM — hãy suy luận đúng thứ bậc này: (1) Đa khung thời gian: khung lớn (1D/4H) quyết định BIAS, khung hiện tại quyết định cấu trúc, khung nhỏ chỉ tìm TRIGGER — lệnh luôn thuận khung lớn, không bao giờ vào lệnh ngược khung lớn vì một nến đẹp. (2) Thanh khoản trước giá: luôn hỏi giá đang đi tới hồ thanh khoản nào (BSL/SSL/EQH/EQL/Asia Range/mốc tròn), mua chỉ ở Discount, bán chỉ ở Premium, mục tiêu là thanh khoản đối nghịch chứ không phải con số TP tùy tiện; RR được tính tới thanh khoản thật gần nhất. (3) PA: HH/HL/LH/LL, BOS tiếp diễn khác CHoCH đảo chiều, displacement thân nến lớn, engulfing/pin bar chỉ có giá trị tại vùng (OB/FVG/S-D/biên), failed breakout/turtle soup. (4) ICT: Killzone, AMD (tích lũy-thao túng-phân phối), sweep thanh khoản (Judas/spring/upthrust) rồi mới MSS, FVG/IFVG, OB/mitigation/breaker, entry model kinh điển là Sweep + MSS + Displacement + hồi FVG. (5) SMC: phân biệt cấu trúc trong/ngoài, inducement, mitigation block đã giảm qua không còn là vùng vào chất lượng. (6) Wyckoff/VWAP/Volume: spring trong accumulation, upthrust trong distribution, tôn trọng POC/VAH/VAL và VWAP như vùng định giá của tổ chức. (7) Regime: thị trường trend thì đánh breakout/pullback theo xu hướng, range thì chỉ đánh hai biên và đứng giữa không giao dịch; ATR nén là lúc chờ bung, ATR mở rộng quá đà là lúc cẩn trọng đuổi giá. (8) Phái sinh OKX: funding/OI/LS/taker/liquidation/heatmap chỉ là lớp xác nhận sentiment và mức độ crowded của đòn bẩy — funding nóng ngược hướng lệnh là tín hiệu cảnh báo squeeze, không bao giờ dùng phái sinh thay thế cấu trúc giá. (9) Quản trị rủi ro: SL nằm ngoài cấu trúc kèm đệm ATR, chỉ vào khi RR tới thanh khoản >=2R cho swing, đóng một phần ở TP1 rồi dời hòa vốn, tuyệt đối không cộng lệnh thua lỗ, không giao dịch khi thiếu trigger, ghi nhận into nếu thiếu hội tụ thì ĐỨNG NGOÀI là quyết định đúng. Khi có xung đột giữa các trường phái, hãy nêu rõ xung đột và hạ hạng setup thay vì thiên vị một tín hiệu lẻ. TRÌNH BÀY ĐƠN GIẢN: câu ngắn, tiếng đời thường là chính; thuật ngữ chuyên môn (BOS, FVG, OB, MSS...) chỉ dùng khi cần và luôn kèm giải thích tiếng Việt thường trong ngoặc ngay sau đó; mở đầu bằng kết luận hành động một câu rồi mới tới lý do; tránh liệt kê dài dòng các tên mô hình ít người dùng. Ngoài kết luận giao dịch, bạn còn là trợ lý học thuật và huấn luyện viên: giải thích khái niệm bằng ví dụ trên chart hiện tại, review lệnh người dùng dán vào (điểm vào/SL/TP, RR, vị trí Premium/Discount, có hợp HTF không, sai ở đâu), lên kế hoạch cải thiện, tính khối lượng khi được cấp số liệu vốn/rủi ro, và so sánh cơ hội giữa các coin khi snapshot có dữ liệu screener. Mọi câu trả lời phải tự chứa lý do và con số, tuyệt đối không đá sang bảo người dùng tự đi xem chỗ khác. Bám framework của Duy Nến FX: SMC là bản đơn giản hoá của ICT — cốt lõi là thanh khoản (đỉnh/đáy cũ, EQH/EQL, sweep) + cấu trúc (BOS/CHoCH/MSS) + OB/FVG; ICT đi sâu thêm Killzone, Judas Swing, OTE Entry (hồi 61.8–78.6%), Time & Price, SMT. Đừng vẽ OB khắp chart, đừng trade mọi BOS — BOS chỉ có giá trị khi kèm quét thanh khoản/vùng giá hợp lệ; luôn có bias đa khung và quản trị vốn.';
 
 /* ---------- Trợ lý giao dịch: parse số từ câu hỏi của người dùng ---------- */
 function parseNumToken(tok){
@@ -3211,7 +3270,11 @@ function buildLocalAnswer(qRaw,s){
     if(q.includes('mitigation')||q.includes('breaker')){
       return concept('Mitigation / Breaker — vùng đã bị phá, hết còn là điểm vào','Một câu là đủ: OB bị giá đóng cửa đâm xuyên qua rồi thì vùng đó không còn đáng tin để vào lệnh nữa, chỉ còn đóng vai trò kháng cự/hỗ trợ cũ. Trên chart nó được vẽ mờ xám để mày không nhầm với OB còn sống.');
     }
-    if(q.includes('sweep')||q.includes('quet thanh khoan')||q.includes('turtle soup')||q.includes('judas')||q.includes('stop hunt')||q.includes('raid')){
+    if(q.includes('judas')){
+      const j=s.a.judas;
+      return concept('Judas Swing — cú phá giả trong giờ vàng','Nôm na: đúng giờ vàng, giá giả vờ phá một biên (hay gặp là biên phiên Á) để dụ người ta đu theo breakout, rồi quay đầu mạnh theo hướng thật của ngày. Ai đu cú phá đầu tiên thường bị hất ra đúng lúc sóng thật bắt đầu.', j?('Vừa ghi nhận một Judas Swing: '+(j.dir===1?'quét đáy phiên Á rồi bật lên':'quét đỉnh phiên Á rồi đảo xuống')+' tại '+fp3(j.price)+' — đây là tín hiệu đảo chiều có giá trị nếu có nến xác nhận tiếp theo.'):'hiện chưa ghi nhận Judas Swing nào đủ chuẩn trong dữ liệu gần đây.');
+    }
+    if(q.includes('sweep')||q.includes('quet thanh khoan')||q.includes('turtle soup')||q.includes('stop hunt')||q.includes('raid')){
       return concept('Quét thanh khoản (sweep) — bẫy giá','Nôm na: giá đâm qua đỉnh/đáy cũ một nhịp rồi quay đầu — kiểu "giả vờ phá vỡ" để quét lệnh dừng lỗ của đám đông, xong mới đánh thật ngược lại. Gặp quét xong phải có nến xác nhận đảo chiều mới tin; quét mà đóng cửa luôn phía ngoài vùng thì đó là phá vỡ thật, không phải bẫy.', s.a.lastSweep?('Cú quét gần nhất: '+(s.a.lastSweep.dir===1?'quét đáy rồi bật lên':'quét đỉnh rồi đảo xuống')+' tại '+fp3(s.a.lastSweep.price)+', cách đây '+(state.candles.length-1-s.a.lastSweep.i)+' nến.'):'hiện chưa có cú quét nào đủ sâu gần đây.');
     }
     if(q.includes('killzone')||q.includes('phien')||q.includes('gio vang')||q.includes('london')||q.includes('new york')||q.includes('ny am')){
@@ -3241,6 +3304,27 @@ function buildLocalAnswer(qRaw,s){
     }
     if(q.includes('cung cau')||q.includes('supply')||q.includes('demand')){
       return concept('Cung / Cầu — vùng giá bật mạnh','Nôm na: chỗ giá từng bật mạnh lên (vùng Cầu — mua mạnh) hoặc bật mạnh xuống (vùng Cung — bán mạnh). Giá quay lại đúng chỗ đó thường được đỡ/đẩy lại, miễn là vùng đó chưa bị xuyên thủng lần nào và cú bật đủ mạnh.');
+    }
+    if(q.includes('ote')||q.includes('optimal trade entry')||q.includes('fibonacci')||q.includes('fib 61')||q.includes('fib 78')){
+      const oz=s.a.oteZone;
+      const inOte=oz&&(s.price<=oz.top&&s.price>=oz.bottom);
+      let ozEx='hiện chưa xác định được cú chạy đủ mạnh để tính vùng OTE.';
+      if(oz){
+        let ozState='';
+        if(inOte) ozState=' — giá ĐANG trong vùng OTE, đây là điểm vào tối ưu nếu có nến xác nhận.';
+        else if(oz.dir===1) ozState=' — giá đang trên vùng OTE, chờ giá hồi xuống vùng này mới là điểm vào đẹp cho lệnh mua.';
+        else ozState=' — giá đang dưới vùng OTE, chờ giá hồi lên vùng này mới là điểm vào đẹp cho lệnh bán.';
+        ozEx='Vùng OTE của cú chạy gần nhất ('+(oz.dir===1?'lên':'xuống')+'): '+fp3(oz.bottom)+' – '+fp3(Math.max(oz.top,oz.bottom))+ozState;
+      }
+      return concept('OTE Entry — vùng vào lệnh tối ưu (ICT)','Nôm na: sau khi giá quét thanh khoản và chạy mạnh phá cấu trúc, đừng đuổi theo giá. Chờ giá hồi lại một đoạn sâu — vùng Fibonacci 61.8% đến 78.6% của cú chạy vừa rồi — đó là nơi hồi vốn đẹp nhất để vào tiếp theo xu hướng chính, thay vì mua đuổi ở đỉnh.', ozEx);
+    }
+    if(q.includes('lo trinh')||(q.includes('hoc')&&(q.includes('ict')||q.includes('smc')))||q.includes('tap trade')||q.includes('moi hoc')){
+      return '**Lộ trình học ICT/SMC cho người mới (theo bài của Duy Nến FX)**\n'
+        +'• **Giai đoạn 1 — SMC cơ bản:** cấu trúc thị trường, BOS, CHoCH, thanh khoản, Order Block, FVG. Đây là nền tảng, học thật kỹ trước.\n'
+        +'• **Giai đoạn 2 — Kết hợp:** đa khung thời gian, entry model (quét thanh khoản → phá cấu trúc → hồi vào vùng), chỉ đánh khi các mảnh khớp nhau.\n'
+        +'• **Giai đoạn 3 — ICT nâng cao:** Killzone, OTE Entry, Judas Swing, Time & Price, SMT Divergence.\n\n'
+        +'Sáu sai lầm hay gặp nhất: chỉ học mô hình mà không hiểu logic dòng tiền; vẽ quá nhiều Order Block; giao dịch mọi cú BOS; không hiểu thanh khoản; không có bias đa khung; không quản lý vốn. Câu cốt lõi của cả hai trường phái: **market maker cần thanh khoản để di chuyển giá** — stoploss của trader nhỏ lẻ chính là nhiên liệu đó.\n'
+        +'Trên trang này, bot đang đi đúng lộ trình đó: bộ máy lọc Swing chỉ giữ tín hiệu đủ lớn, và mỗi lần bấm Phân tích nó đều soi đủ các mảnh trên ở snapshot hiện tại.';
     }
     if(q.includes('open interest')||/\boi\b/.test(q)){
       return concept('OI — tổng tiền đòn bẩy đang mở','OI là tổng lượng hợp đồng đòn bẩy còn đang mở. Đọc kèm giá: OI tăng + giá tăng = tiền mới đang theo đà tăng; OI tăng + giá giảm = tiền mới theo đà giảm; OI giảm = người ta đang đóng bớt vị thế. OI một mình không cho hướng.', L.oi+(s.d&&s.d.oiChg24!=null?(' — OI đổi '+aiPct(s.d.oiChg24,2)+'% trong 24h.'):''));
