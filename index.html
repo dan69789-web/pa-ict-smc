@@ -221,6 +221,38 @@
   .ai-settings input{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);padding:8px 10px;border-radius:8px;font-size:12px;outline:none}
   .ai-settings p{color:var(--mut2);font-size:10.5px;line-height:1.55;margin-top:8px}
   @media(max-width:560px){#aiPanel{top:54px;height:calc(100vh - 64px)}}
+
+  /* ===== MOBILE / ĐIỆN THOẠI ===== */
+  body{overflow-x:clip}
+  #chart{touch-action:none} /* để cử chỉ chạm thuộc về chart: kéo = tua, chụm 2 ngón = zoom */
+  @media(pointer:coarse){
+    .sym-btn,.tf-btn,.btn,.tog,.ai-chip{min-height:40px}
+    .ai-close{width:40px;height:40px}
+    input,select,textarea{font-size:16px !important} /* tránh iOS tự zoom khi focus ô nhập */
+  }
+  @media(max-width:640px){
+    .topbar-in{padding:8px 10px;gap:8px}
+    .logo h1{font-size:14px}
+    .ticker .p{font-size:17px}
+    .sessions{padding:10px 10px 0;grid-template-columns:repeat(2,1fr);gap:8px}
+    .sess{padding:8px 10px}
+    .sess .ic{font-size:16px}
+    .sess b{font-size:12px}
+    .wrap{padding:10px;gap:10px}
+    #chartBox{height:340px}
+    .card-h{padding:10px 12px}
+    .chart-foot{padding:8px 12px;gap:10px;font-size:11.5px}
+    .bottom{padding:0 10px 12px;gap:10px}
+    .edu{padding:0 10px 12px}
+    .edu-grid{gap:10px}
+    th,td{padding:7px 9px;font-size:12px}
+    .stat{padding:10px 12px}
+    #aiFloatBtn{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:54px;height:54px}
+    #replayBar{gap:6px}
+    #rpLabel{min-width:0}
+  }
+  @media(max-width:640px) and (orientation:landscape){ #chartBox{height:290px} }
+  @media(max-width:400px){ .sessions{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -765,8 +797,15 @@ function zoomAt(anchorIdx, factor){
   const newCount=oldCount*factor;
   setView(anchorIdx-ratio*newCount, newCount);
 }
+function fitViewForWidth(){
+  const len=dispCandles().length;
+  const w=(canvas&&canvas.clientWidth)||document.documentElement.clientWidth||1200;
+  // Màn hình nhỏ: mặc định chỉ hiện ~70 nến gần nhất cho dễ đọc (Fit trên mobile = 70 nến cuối)
+  if(w<560&&len>70) return {start:len-70,count:70};
+  return {start:0,count:0};
+}
 function resetViewFit(){
-  state.view={start:0,count:0};
+  state.view=fitViewForWidth();
   drawChart();
 }
 function setSrcBadge(text, cls){
@@ -1839,7 +1878,7 @@ async function loadData(scenario){
     setSrcBadge('MÔ PHỎNG (OFFLINE)','b-gray');
   }
   state._flash=null; state.hoverIdx=-1;
-  state.view={start:0,count:0}; // dữ liệu mới → fit toàn bộ, bám nến mới nhất
+  state.view=fitViewForWidth(); // dữ liệu mới → fit theo bề ngang (mobile: 70 nến cuối, desktop: toàn bộ)
   if(state.replayOn) stopReplay(false); // dữ liệu mới → về chế độ thường
   drawChart(); updatePanels();
 }
@@ -1945,7 +1984,7 @@ $('snapBtn').addEventListener('click',()=>{
 
 /* Hover OHLC */
 canvas.addEventListener('mousemove',e=>{
-  if(!chartGeom) return;
+  if(!chartGeom||state._drag) return;
   const r=canvas.getBoundingClientRect();
   const mx=e.clientX-r.left;
   const {P,step,vs}=chartGeom;
@@ -1962,7 +2001,17 @@ canvas.addEventListener('mousemove',e=>{
 canvas.addEventListener('mouseleave',()=>{ state.hoverIdx=-1; drawChart(); });
 
 /* Resize */
-let rto; window.addEventListener('resize',()=>{ clearTimeout(rto); rto=setTimeout(drawChart,120); });
+let rto; window.addEventListener('resize',()=>{
+  clearTimeout(rto);
+  rto=setTimeout(()=>{
+    // Xoay máy/Xuống màn hình nhỏ mà đang bám đầu phải với quá nhiều nến: tự thu về 70 nến cuối cho dễ đọc
+    if(document.documentElement.clientWidth<560&&state.candles.length>70){
+      const v=clampView();
+      if(v.count>90&&v.start+v.count>=v.len) state.view={start:v.len-70,count:70};
+    }
+    drawChart();
+  },120);
+});
 
 /* =====================================================================
    6b) DỮ LIỆU PHÁI SINH OKX — FUNDING / OI / LONG-SHORT / TAKER / THANH LÝ / SỔ LỆNH
@@ -2507,34 +2556,64 @@ function bindViewControls(){
     const anchor=chartGeom.vs+Math.max(0,Math.min(pos,chartGeom.count-1));
     zoomAt(anchor, e.deltaY<0?0.78:1.28);
   },{passive:false});
-  cv.addEventListener('dblclick', e=>{ e.preventDefault(); resetViewFit(); toast('Đã Fit toàn bộ — bám nến mới nhất'); });
-  cv.addEventListener('mousedown', e=>{
+  cv.addEventListener('dblclick', e=>{ e.preventDefault(); resetViewFit(); toast('Đã Fit — bám nến mới nhất'); });
+  /* Kéo tua + chụm 2 ngón zoom — Pointer Events thống nhất cho chuột & cảm ứng */
+  const pointers=new Map();
+  let pinchLastDist=0;
+  function anchorAtClientX(clientX){
+    if(!chartGeom) return 0;
+    const r=cv.getBoundingClientRect();
+    const pos=Math.floor((clientX-r.left-chartGeom.P.l)/chartGeom.step);
+    return chartGeom.vs+Math.max(0,Math.min(pos,chartGeom.count-1));
+  }
+  cv.addEventListener('pointerdown', e=>{
     if(!chartGeom) return;
-    const v=clampView();
-    state._drag={x:e.clientX, start:v.start, count:v.count, moved:false};
-    cv.style.cursor='grabbing';
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){
+      const v=clampView();
+      state._drag={x:e.clientX, start:v.start, count:v.count, moved:false};
+      cv.style.cursor='grabbing';
+    } else if(pointers.size===2){
+      const pts=[...pointers.values()];
+      pinchLastDist=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      state._drag=null;
+    }
   });
-  window.addEventListener('mousemove', e=>{
-    const dr=state._drag; if(!dr) return;
-    const dx=e.clientX-dr.x;
-    if(Math.abs(dx)>3) dr.moved=true;
-    if(!dr.moved||!chartGeom) return;
-    setView(dr.start-dx/chartGeom.step, dr.count);
-  });
-  window.addEventListener('mouseup', ()=>{ if(state._drag){ state._drag=null; canvas.style.cursor='crosshair'; } });
-  cv.addEventListener('touchstart', e=>{
-    if(e.touches.length===1&&chartGeom){ const v=clampView(); state._drag={x:e.touches[0].clientX,start:v.start,count:v.count,moved:true}; }
-  },{passive:true});
-  cv.addEventListener('touchmove', e=>{
+  cv.addEventListener('pointermove', e=>{
+    if(!pointers.has(e.pointerId)) return; // di chuột thường (hover) do listener mousemove lo
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2){
+      const pts=[...pointers.values()];
+      const nd=Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      if(pinchLastDist>0&&nd>0){
+        const midX=(pts[0].x+pts[1].x)/2;
+        zoomAt(anchorAtClientX(midX), pinchLastDist/nd);
+      }
+      pinchLastDist=nd;
+      return;
+    }
     const dr=state._drag;
-    if(!dr||e.touches.length!==1||!chartGeom) return;
-    e.preventDefault();
-    setView(dr.start-(e.touches[0].clientX-dr.x)/chartGeom.step, dr.count);
-  },{passive:false});
-  cv.addEventListener('touchend', ()=>{ state._drag=null; });
+    if(pointers.size===1&&dr&&chartGeom){
+      const dx=e.clientX-dr.x;
+      if(Math.abs(dx)>3) dr.moved=true;
+      if(dr.moved) setView(dr.start-dx/chartGeom.step, dr.count);
+    }
+  });
+  function endPointer(e){
+    pointers.delete(e.pointerId);
+    if(pointers.size<2) pinchLastDist=0;
+    if(pointers.size===0){ state._drag=null; cv.style.cursor='crosshair'; }
+    else if(pointers.size===1&&chartGeom){
+      const pt=[...pointers.values()][0]; const v=clampView();
+      state._drag={x:pt.x, start:v.start, count:v.count, moved:true};
+    }
+  }
+  cv.addEventListener('pointerup', endPointer);
+  cv.addEventListener('pointercancel', endPointer);
   $('zoomInBtn').addEventListener('click', ()=>{ const v=clampView(); zoomAt(Math.round(v.start+v.count/2),0.65); });
   $('zoomOutBtn').addEventListener('click', ()=>{ const v=clampView(); zoomAt(Math.round(v.start+v.count/2),1.55); });
-  $('zoomFitBtn').addEventListener('click', ()=>{ resetViewFit(); toast('Đã Fit toàn bộ — bám nến mới nhất'); });
+  $('zoomFitBtn').addEventListener('click', ()=>{ resetViewFit(); toast('Đã Fit — bám nến mới nhất'); });
   $('loadOlderBtn').addEventListener('click', loadOlderCandles);
   document.addEventListener('keydown', e=>{
     const tag=(e.target&&e.target.tagName)||'';
